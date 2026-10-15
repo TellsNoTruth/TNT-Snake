@@ -3,29 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TNT Snake</title>
-    
-    <!-- Standard Browser Favicons -->
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <title>TNT Snake — Arcade Edition</title>
+    <meta name="theme-color" content="#0F1117">
 
-    <!-- Apple iOS Home Screen Icon -->
-    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-
-    <!-- Web App Manifest -->
-    <link rel="manifest" href="site.webmanifest">
-
-    <!-- Android / Chrome Theme Color -->
-    <meta name="theme-color" content="#121212">
-    
+    <!-- External Libraries: Tailwind CSS, Tone.js, Google Fonts & Icons -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet" />
-    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0" rel="stylesheet" />
+
     <script>
-        // Material Design 3 Dark Theme Colors via CSS Variables
         tailwind.config = {
             theme: {
                 extend: {
@@ -38,7 +25,7 @@
                         'on-primary': 'var(--color-on-primary)',
                         'primary-container': 'var(--color-primary-container)',
                         'on-primary-container': 'var(--color-on-primary-container)',
-                        tertiary: 'var(--color-tertiary)', /* Food color */
+                        tertiary: 'var(--color-tertiary)',
                         'on-tertiary': 'var(--color-on-tertiary)',
                         'surface-container': 'var(--color-surface-container)',
                         'surface-container-high': 'var(--color-surface-container-high)',
@@ -49,7 +36,8 @@
                         sans: ['Outfit', 'sans-serif'],
                     },
                     boxShadow: {
-                        'md3': '0 4px 8px 3px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.3)',
+                        'md3': '0 12px 32px -4px rgba(0, 0, 0, 0.45), 0 4px 12px -2px rgba(0, 0, 0, 0.35)',
+                        'glow': '0 0 20px var(--color-primary-glow)'
                     }
                 }
             }
@@ -58,26 +46,37 @@
 
     <style>
         :root {
-            --color-bg: #000000;
-            --color-surface: #121212;
-            --color-surface-variant: #333333;
-            --color-on-surface-variant: #B3B3B3;
+            --color-bg: #090A0F;
+            --color-surface: #12151E;
+            --color-surface-variant: #292E3E;
+            --color-on-surface-variant: #A6B0C3;
             --color-primary: #FFFFFF;
-            --color-on-primary: #000000;
-            --color-primary-container: #808080;
+            --color-primary-glow: rgba(255, 255, 255, 0.35);
+            --color-on-primary: #090A0F;
+            --color-primary-container: #3B4254;
             --color-on-primary-container: #FFFFFF;
-            --color-tertiary: #CCCCCC;
-            --color-on-tertiary: #000000;
-            --color-surface-container: #1A1A1A;
-            --color-surface-container-high: #242424;
-            --color-surface-container-highest: #2E2E2E;
-            --color-outline: #666666;
+            --color-tertiary: #38BDF8;
+            --color-on-tertiary: #062232;
+            --color-surface-container: #161A24;
+            --color-surface-container-high: #1E2330;
+            --color-surface-container-highest: #252B3B;
+            --color-outline: #4E566A;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         body {
             background-color: var(--color-bg);
+            background-image: 
+                radial-gradient(circle at 15% 15%, var(--color-primary-glow) 0%, transparent 35%),
+                radial-gradient(circle at 85% 85%, rgba(255, 59, 48, 0.08) 0%, transparent 40%);
             color: #E1E3DF;
-            min-height: 100vh;
+            height: 100dvh;
+            width: 100vw;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -88,230 +87,313 @@
         }
 
         .material-symbols-rounded {
-            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
         }
 
-        /* Hide scrollbars */
         ::-webkit-scrollbar { display: none; }
-        
+
+        #game-container {
+            position: relative;
+            border-radius: 24px;
+            padding: 3px;
+            background: linear-gradient(135deg, var(--color-outline), transparent 60%, var(--color-outline));
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
         canvas {
             width: 100%;
             height: 100%;
             display: block;
-            border-radius: 24px;
+            border-radius: 21px;
             background-color: var(--color-surface-container-highest);
-            transition: background-color 0.5s ease, filter 0.4s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        
-        .canvas-blurred {
-            filter: blur(8px) brightness(0.6);
-            transform: scale(0.96);
-        }
-        
-        .md-btn, .diff-btn {
-            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
-        }
-        .md-btn:active, .diff-btn:active {
-            transform: scale(0.85);
-            filter: brightness(1.2);
+            transition: filter 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* Animations */
+        .canvas-blurred {
+            filter: blur(10px) brightness(0.55) saturate(1.2);
+            transform: scale(0.975);
+        }
+
+        .md-btn, .diff-btn, .skin-btn, .theme-select-btn {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .md-btn:hover {
+            transform: translateY(-1px);
+        }
+        .md-btn:active, .diff-btn:active, .skin-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Keyframe Animations */
         @keyframes blurEntrance {
-            from { opacity: 0; transform: translateY(40px) scale(0.95); filter: blur(15px); }
+            from { opacity: 0; transform: translateY(24px) scale(0.96); filter: blur(10px); }
             to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
         }
-        
         .animate-entrance {
-            animation: blurEntrance 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+            animation: blurEntrance 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
         }
-        
+
         @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(3deg); }
         }
         .animate-float {
-            animation: float 3s ease-in-out infinite;
+            animation: float 3.2s ease-in-out infinite;
         }
 
         @keyframes pulseScore {
-            0% { transform: scale(1); color: var(--color-on-surface-variant); }
-            50% { transform: scale(1.4); color: var(--color-primary); }
-            100% { transform: scale(1); color: var(--color-primary); }
+            0% { transform: scale(1); }
+            45% { transform: scale(1.38); color: #FFD700; }
+            100% { transform: scale(1); }
         }
         .score-pulse {
-            animation: pulseScore 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: pulseScore 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-6px); }
-            40%, 80% { transform: translateX(6px); }
+        @keyframes shakeHeavy {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(-8px, -5px) rotate(-1.5deg); }
+            30% { transform: translate(8px, 4px) rotate(1.5deg); }
+            45% { transform: translate(-6px, 5px) rotate(-1deg); }
+            60% { transform: translate(6px, -4px) rotate(1deg); }
+            75% { transform: translate(-4px, 2px) rotate(-0.5deg); }
         }
         .animate-shake {
-            animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+            animation: shakeHeavy 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
         }
-        
-        #game-wrapper { animation-delay: 0.1s; }
-        header { animation-delay: 0s; }
-        
-        /* Modal inner box transition with motion blur */
-        #ui-overlay > div, #tutorial-overlay > div, #confirm-overlay > div {
-            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease, filter 0.4s ease;
+
+        /* Modal Transitions */
+        .modal-backdrop {
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        .modal-card {
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease, filter 0.35s ease;
             filter: blur(0);
         }
-        #ui-overlay.opacity-0 > div, #tutorial-overlay.opacity-0 > div, #confirm-overlay.opacity-0 > div {
-            transform: scale(0.85) translateY(20px);
-            filter: blur(12px);
+        .modal-hidden {
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+        }
+        .modal-hidden .modal-card {
+            transform: scale(0.86) translateY(20px);
+            filter: blur(10px);
         }
     </style>
 </head>
-<body class="p-3 sm:p-6 w-screen m-0">
+<body class="p-2.5 sm:p-5 select-none">
 
-    <header class="animate-entrance w-full max-w-6xl flex flex-col sm:flex-row justify-between items-center sm:items-end gap-4 mb-4 shrink-0 z-10 px-2 mx-auto">
-        <!-- Title -->
-        <div class="flex items-center gap-2 text-primary self-start sm:self-auto">
-            <span class="material-symbols-rounded text-3xl sm:text-4xl">stadia_controller</span>
-            <h1 class="text-2xl sm:text-3xl font-bold tracking-wide">TNT Snake</h1>
-        </div>
-        
-        <!-- Controls & Scores -->
-        <div class="flex flex-wrap gap-2 w-full sm:w-auto justify-end items-center">
-            <!-- Icon Buttons -->
-            <button id="restart-btn" class="md-btn w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-surface-container-high flex items-center justify-center text-primary hover:bg-surface-variant hidden" title="Restart">
-                <span class="material-symbols-rounded text-xl">refresh</span>
-            </button>
-            <button id="pause-btn" class="md-btn w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-surface-container-high flex items-center justify-center text-primary hover:bg-surface-variant hidden" title="Pause">
-                <span class="material-symbols-rounded text-xl">pause</span>
-            </button>
-            
-            <!-- Score Chips -->
-            <div class="bg-surface-container-high px-3 sm:px-4 py-1.5 sm:py-2 rounded-full flex items-center gap-2 border border-outline/20">
-                <span class="text-xs sm:text-sm font-medium text-on-surface-variant">Score</span>
-                <span class="text-base sm:text-lg font-bold text-primary leading-none inline-block origin-center" id="score">0</span>
+    <header class="animate-entrance w-full max-w-6xl flex flex-wrap justify-between items-center gap-2 sm:gap-4 mb-2 sm:mb-3 shrink-0 z-20 px-1 sm:px-2 mx-auto">
+        <!-- Brand Logo & Combo Badge -->
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-surface-container-high border border-outline/30 flex items-center justify-center text-primary shadow-sm">
+                <span class="material-symbols-rounded text-2xl sm:text-3xl">explosion</span>
             </div>
-            <div class="bg-surface-container-high px-3 sm:px-4 py-1.5 sm:py-2 rounded-full flex items-center gap-2 border border-outline/20">
-                <span class="text-xs sm:text-sm font-medium text-on-surface-variant">Best</span>
-                <span class="text-base sm:text-lg font-bold text-tertiary leading-none inline-block" id="high-score">0</span>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-primary leading-none">TNT Snake</h1>
+                    <span id="difficulty-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container">Med</span>
+                </div>
+                <p id="status-ticker" class="text-[11px] text-on-surface-variant hidden sm:block mt-0.5">Collect stars, grab gold, dodge ticking TNT!</p>
+            </div>
+        </div>
+
+        <!-- Action Controls & Score Pills -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5 ml-auto">
+            <!-- Combo Pill (Visible when combo > 1) -->
+            <div id="combo-chip" class="hidden items-center gap-1.5 bg-[#FFD700]/15 border border-[#FFD700]/40 text-[#FFD700] px-2.5 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition-all">
+                <span class="material-symbols-rounded text-base">bolt</span>
+                <span id="combo-text">x2</span>
+            </div>
+
+            <!-- Sound Toggle Button -->
+            <button id="mute-btn" class="md-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-container-high border border-outline/25 flex items-center justify-center text-primary hover:bg-surface-variant" title="Toggle Audio">
+                <span id="mute-icon" class="material-symbols-rounded text-lg sm:text-xl">volume_up</span>
+            </button>
+
+            <!-- D-Pad Toggle Button (Helpful for touch/mobile or mouse play) -->
+            <button id="dpad-toggle-btn" class="md-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-container-high border border-outline/25 flex sm:hidden items-center justify-center text-on-surface-variant hover:text-primary" title="Toggle On-Screen D-Pad">
+                <span class="material-symbols-rounded text-lg">gamepad</span>
+            </button>
+
+            <!-- Restart & Pause Buttons -->
+            <button id="restart-btn" class="md-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-container-high border border-outline/25 flex items-center justify-center text-primary hover:bg-surface-variant hidden" title="Restart Game">
+                <span class="material-symbols-rounded text-lg sm:text-xl">refresh</span>
+            </button>
+            <button id="pause-btn" class="md-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-container-high border border-outline/25 flex items-center justify-center text-primary hover:bg-surface-variant hidden" title="Pause (P / Esc)">
+                <span class="material-symbols-rounded text-lg sm:text-xl">pause</span>
+            </button>
+
+            <!-- Score Chip -->
+            <div class="bg-surface-container-high px-3 sm:px-4 py-1.5 rounded-full flex items-center gap-1.5 sm:gap-2 border border-outline/25 shadow-sm">
+                <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Score</span>
+                <span class="text-sm sm:text-lg font-extrabold text-primary leading-none inline-block origin-center" id="score">0</span>
+            </div>
+
+            <!-- High Score Chip -->
+            <div class="bg-surface-container-high px-3 sm:px-4 py-1.5 rounded-full flex items-center gap-1.5 sm:gap-2 border border-outline/25 shadow-sm">
+                <span class="material-symbols-rounded text-sm sm:text-base text-[#FFD700]">emoji_events</span>
+                <span class="text-sm sm:text-lg font-extrabold text-tertiary leading-none inline-block" id="high-score">0</span>
             </div>
         </div>
     </header>
 
-    <main id="game-wrapper" class="flex-1 w-full max-w-6xl min-h-0 flex justify-center items-center relative z-0 mx-auto">
-        <div id="game-container" class="relative">
+    <main id="game-wrapper" class="animate-entrance flex-1 w-full max-w-6xl min-h-0 flex flex-col justify-center items-center relative z-10 mx-auto">
+        <!-- Canvas Container -->
+        <div id="game-container" class="relative flex items-center justify-center">
             <canvas id="gameCanvas" class="canvas-blurred"></canvas>
-            
-            <div id="tutorial-overlay" class="absolute inset-0 z-30 flex flex-col items-center justify-center bg-background/80 backdrop-blur-md rounded-[24px] transition-opacity duration-500 p-4">
-                <div class="bg-surface-container rounded-[28px] p-6 sm:p-8 w-full max-w-sm shadow-md3 flex flex-col items-center text-center border border-outline/10 transition-transform duration-500" id="tutorial-box">
-                    
-                    <span class="material-symbols-rounded text-5xl text-primary mb-2 animate-float">stadia_controller</span>
-                    <h2 class="text-3xl font-bold text-primary mb-2">TNT Snake</h2>
-                    
-                    <!-- Rules Container -->
-                    <div class="text-on-surface-variant text-sm mb-6 w-full bg-surface p-4 rounded-xl border border-outline/10 text-left flex flex-col gap-3">
-                        <p class="font-bold text-center text-primary mb-1 border-b border-outline/10 pb-2">How to Play</p>
-                        
-                        <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
-                                <span class="material-symbols-rounded text-sm">keyboard</span>
-                            </div>
-                            <span><strong>PC:</strong> WASD or Arrow Keys</span>
-                        </div>
-                        
-                        <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
-                                <span class="material-symbols-rounded text-sm">swipe</span>
-                            </div>
-                            <span><strong>Mobile:</strong> Swipe anywhere</span>
-                        </div>
-                        
-                        <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-[#FFD700]/20 text-[#FFD700] flex items-center justify-center shrink-0">
-                                <span class="material-symbols-rounded text-sm">stars</span>
-                            </div>
-                            <span><strong>Gold Ball:</strong> Big bonus points!</span>
-                        </div>
+        </div>
 
-                        <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-[#FF3B30]/20 text-[#FF3B30] flex items-center justify-center shrink-0">
-                                <span class="material-symbols-rounded text-sm">bomb</span>
-                            </div>
-                            <span class="text-xs"><strong>Bomb:</strong> -1 size (-10 pts).<br><strong>Blinking:</strong> -5 size (-100 pts)!</span>
-                        </div>
-                    </div>
-                    
-                    <button id="understood-btn" class="md-btn w-full bg-primary text-on-primary py-3.5 rounded-full text-lg font-bold shadow-sm hover:opacity-90 flex items-center justify-center gap-2">
-                        <span class="material-symbols-rounded">check</span>
-                        Understood
-                    </button>
+        <!-- Optional Mobile On-Screen D-Pad -->
+        <div id="dpad-container" class="hidden mt-2 grid-cols-3 gap-1.5 w-36 h-28 shrink-0 z-15">
+            <div></div>
+            <button data-dir="up" class="dpad-btn md-btn rounded-xl bg-surface-container-high/90 border border-outline/30 flex items-center justify-center text-primary active:bg-primary active:text-on-primary shadow-md">
+                <span class="material-symbols-rounded">keyboard_arrow_up</span>
+            </button>
+            <div></div>
+            <button data-dir="left" class="dpad-btn md-btn rounded-xl bg-surface-container-high/90 border border-outline/30 flex items-center justify-center text-primary active:bg-primary active:text-on-primary shadow-md">
+                <span class="material-symbols-rounded">keyboard_arrow_left</span>
+            </button>
+            <button data-dir="down" class="dpad-btn md-btn rounded-xl bg-surface-container-high/90 border border-outline/30 flex items-center justify-center text-primary active:bg-primary active:text-on-primary shadow-md">
+                <span class="material-symbols-rounded">keyboard_arrow_down</span>
+            </button>
+            <button data-dir="right" class="dpad-btn md-btn rounded-xl bg-surface-container-high/90 border border-outline/30 flex items-center justify-center text-primary active:bg-primary active:text-on-primary shadow-md">
+                <span class="material-symbols-rounded">keyboard_arrow_right</span>
+            </button>
+        </div>
+
+        <!-- 1. Tutorial / Welcome Modal Overlay (Positioned over wrapper so it never clips) -->
+        <div id="tutorial-overlay" class="modal-backdrop fixed inset-0 z-40 flex items-center justify-center bg-black/65 backdrop-blur-md p-4">
+            <div class="modal-card bg-surface-container rounded-[28px] p-5 sm:p-7 w-full max-w-md shadow-md3 flex flex-col items-center text-center border border-outline/25 max-h-[92dvh] overflow-y-auto">
+                <div class="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center mb-3 animate-float">
+                    <span class="material-symbols-rounded text-4xl text-primary">stadia_controller</span>
                 </div>
-            </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-primary mb-1">Welcome to TNT Snake</h2>
+                <p class="text-xs sm:text-sm text-on-surface-variant mb-4">High-speed arcade survival with explosive hazards</p>
 
-            <!-- Material Modal Overlay -->
-            <div id="ui-overlay" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/50 backdrop-blur-sm rounded-[24px] transition-opacity duration-300 p-4 opacity-0 pointer-events-none">
-                <div class="bg-surface-container rounded-[28px] p-6 sm:p-8 w-full max-w-sm shadow-md3 flex flex-col items-center text-center border border-outline/10">
-                    
-                    <span id="overlay-icon" class="material-symbols-rounded text-5xl text-primary mb-2 animate-float">sports_esports</span>
-            <h2 id="overlay-title" class="text-3xl font-bold text-primary mb-1">Ready?</h2>
-            <p id="overlay-subtitle" class="text-on-surface-variant text-sm mb-4">Select your style & difficulty</p>
-            
-            <div id="settings-wrapper" class="w-full flex flex-col">
-                <!-- Theme Selector -->
-                <div class="w-full flex flex-col gap-1.5 mb-4">
-                    <span class="text-[10px] sm:text-xs font-bold text-on-surface-variant uppercase tracking-widest text-left pl-2 opacity-80">Theme</span>
-                    <div class="flex gap-4 justify-center w-full" id="theme-selector">
-                        <button class="theme-select-btn w-8 h-8 rounded-full border-2 border-primary active-theme transition-transform hover:scale-110" data-theme="0" style="background: #FFFFFF;" title="Monochrome"></button>
-                        <button class="theme-select-btn w-8 h-8 rounded-full border-2 border-transparent transition-transform hover:scale-110" data-theme="1" style="background: #D0BCFF;" title="Lavender"></button>
-                        <button class="theme-select-btn w-8 h-8 rounded-full border-2 border-transparent transition-transform hover:scale-110" data-theme="2" style="background: #FFB59B;" title="Peach"></button>
-                        <button class="theme-select-btn w-8 h-8 rounded-full border-2 border-transparent transition-transform hover:scale-110" data-theme="3" style="background: #A8C7FA;" title="Ocean"></button>
+                <!-- Rules List -->
+                <div class="text-on-surface-variant text-xs sm:text-sm mb-5 w-full bg-surface/90 p-3.5 sm:p-4 rounded-2xl border border-outline/15 text-left flex flex-col gap-2.5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                            <span class="material-symbols-rounded text-base">gamepad</span>
+                        </div>
+                        <span><strong class="text-primary">Controls:</strong> WASD / Arrow Keys, or Swipe anywhere on touchscreens.</span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-tertiary/20 text-tertiary flex items-center justify-center shrink-0">
+                            <span class="material-symbols-rounded text-base">kid_star</span>
+                        </div>
+                        <span><strong class="text-primary">Star Combos:</strong> Eat stars quickly in a row to build up a <strong class="text-[#FFD700]">x5 Score Multiplier</strong>!</span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-[#FFD700]/20 text-[#FFD700] flex items-center justify-center shrink-0">
+                            <span class="material-symbols-rounded text-base">workspace_premium</span>
+                        </div>
+                        <span><strong class="text-[#FFD700]">Golden Orb:</strong> Huge scaling bonus points before its timer ring runs out!</span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-[#FF3B30]/20 text-[#FF3B30] flex items-center justify-center shrink-0">
+                            <span class="material-symbols-rounded text-base">bomb</span>
+                        </div>
+                        <span><strong class="text-[#FF3B30]">TNT Bomb:</strong> Normal hit costs <strong>-10 pts</strong> (-1 size). <strong class="text-white underline">Critical Strobe</strong> costs <strong>-100 pts</strong> (-5 size)!</span>
                     </div>
                 </div>
 
-                <!-- Skin Selector -->
-                <div class="w-full flex flex-col gap-1.5 mb-4">
-                    <span class="text-[10px] sm:text-xs font-bold text-on-surface-variant uppercase tracking-widest text-left pl-2 opacity-80">Snake</span>
-                    <div id="skin-selector" class="flex p-1 rounded-full border border-outline/30 bg-surface w-full">
-                        <button class="skin-btn flex-1 text-xs sm:text-sm py-1.5 sm:py-2 rounded-full font-medium transition-colors bg-primary-container text-on-primary-container active-skin" data-skin="0">Classic</button>
-                        <button class="skin-btn flex-1 text-xs sm:text-sm py-1.5 sm:py-2 rounded-full font-medium transition-colors text-on-surface-variant" data-skin="1">Dots</button>
-                        <button class="skin-btn flex-1 text-xs sm:text-sm py-1.5 sm:py-2 rounded-full font-medium transition-colors text-on-surface-variant" data-skin="2">Blocky</button>
-                        <button class="skin-btn flex-1 text-xs sm:text-sm py-1.5 sm:py-2 rounded-full font-medium transition-colors text-on-surface-variant" data-skin="3">Neon</button>
-                    </div>
-                </div>
-                
-                <!-- Material 3 Segmented Button -->
-                <div class="w-full flex flex-col gap-1.5 mb-6">
-                    <span class="text-[10px] sm:text-xs font-bold text-on-surface-variant uppercase tracking-widest text-left pl-2 opacity-80">Mode</span>
-                    <div id="difficulty-selector" class="flex p-1 rounded-full border border-outline/30 bg-surface w-full">
-                        <button class="diff-btn flex-1 text-sm py-2 rounded-full font-medium transition-colors text-on-surface-variant" data-speed="160">Easy</button>
-                        <button class="diff-btn flex-1 text-sm py-2 rounded-full font-medium transition-colors bg-primary-container text-on-primary-container active-diff" data-speed="110">Med</button>
-                        <button class="diff-btn flex-1 text-sm py-2 rounded-full font-medium transition-colors text-on-surface-variant" data-speed="70">Hard</button>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Action Buttons -->
-            <div class="w-full flex gap-3">
-                <button id="menu-btn" class="md-btn flex-1 bg-surface-variant text-on-surface-variant py-3.5 rounded-full text-base font-bold shadow-sm hover:opacity-90 hidden items-center justify-center gap-2" title="Main Menu">
-                    <span class="material-symbols-rounded">home</span>
-                </button>
-                <button id="start-btn" class="md-btn flex-[2] bg-primary text-on-primary py-3.5 rounded-full text-lg font-bold shadow-sm hover:opacity-90 flex items-center justify-center gap-2">
-                    <span class="material-symbols-rounded">play_arrow</span>
-                    Play Now
+                <button id="understood-btn" class="md-btn w-full bg-primary text-on-primary py-3.5 rounded-full text-base sm:text-lg font-extrabold shadow-glow hover:opacity-95 flex items-center justify-center gap-2">
+                    <span class="material-symbols-rounded">rocket_launch</span>
+                    Let's Play
                 </button>
             </div>
         </div>
-    </div>
 
-    <!-- Restart Confirmation Overlay -->
-            <div id="confirm-overlay" class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-background/80 backdrop-blur-md rounded-[24px] transition-opacity duration-300 opacity-0 pointer-events-none p-4">
-                <div class="bg-surface-container rounded-[28px] p-6 sm:p-8 w-full max-w-sm shadow-md3 flex flex-col items-center text-center border border-outline/10 scale-90 transition-transform">
-                    <span class="material-symbols-rounded text-5xl text-tertiary mb-2">warning</span>
-                    <h2 class="text-2xl font-bold text-primary mb-2">Restart Game?</h2>
-                    <p class="text-on-surface-variant text-sm mb-6">Your current progress will be lost.</p>
-                    <div class="flex gap-4 w-full">
-                        <button id="cancel-restart-btn" class="md-btn flex-1 bg-surface-variant text-on-surface-variant py-3 rounded-full font-bold">Cancel</button>
-                        <button id="confirm-restart-btn" class="md-btn flex-1 bg-tertiary text-on-tertiary py-3 rounded-full font-bold">Restart</button>
+        <!-- 2. Main Menu / Pause / Game Over Modal Overlay -->
+        <div id="ui-overlay" class="modal-backdrop modal-hidden fixed inset-0 z-30 flex items-center justify-center bg-black/55 backdrop-blur-md p-4">
+            <div class="modal-card bg-surface-container rounded-[28px] p-5 sm:p-7 w-full max-w-sm shadow-md3 flex flex-col items-center text-center border border-outline/25 max-h-[92dvh] overflow-y-auto">
+                <div id="overlay-icon-wrap" class="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-2.5 animate-float">
+                    <span id="overlay-icon" class="material-symbols-rounded text-4xl text-primary">sports_esports</span>
+                </div>
+                <h2 id="overlay-title" class="text-2xl sm:text-3xl font-extrabold text-primary mb-0.5">Ready?</h2>
+                <p id="overlay-subtitle" class="text-on-surface-variant text-xs sm:text-sm mb-4">Customize your arena & snake style</p>
+
+                <!-- Run Stats Summary (Shown on Game Over) -->
+                <div id="stats-summary" class="hidden w-full grid-cols-3 gap-2 mb-5 bg-surface p-3 rounded-2xl border border-outline/15">
+                    <div class="flex flex-col items-center">
+                        <span class="text-[10px] uppercase tracking-wider text-on-surface-variant font-semibold">Score</span>
+                        <span id="stat-score" class="text-lg font-extrabold text-primary">0</span>
                     </div>
+                    <div class="flex flex-col items-center border-x border-outline/20">
+                        <span class="text-[10px] uppercase tracking-wider text-on-surface-variant font-semibold">Max Combo</span>
+                        <span id="stat-combo" class="text-lg font-extrabold text-[#FFD700]">x1</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="text-[10px] uppercase tracking-wider text-on-surface-variant font-semibold">Length</span>
+                        <span id="stat-length" class="text-lg font-extrabold text-tertiary">3</span>
+                    </div>
+                </div>
+
+                <!-- Customization Controls -->
+                <div id="settings-wrapper" class="w-full flex flex-col">
+                    <!-- Theme Selector -->
+                    <div class="w-full flex flex-col gap-1.5 mb-3.5">
+                        <span class="text-[10px] sm:text-xs font-bold text-on-surface-variant uppercase tracking-widest text-left pl-2 opacity-85">Arena Theme</span>
+                        <div class="flex gap-3.5 justify-center w-full py-1" id="theme-selector">
+                            <button class="theme-select-btn w-8 h-8 rounded-full border-2 border-primary ring-2 ring-primary/40 transition-transform hover:scale-110" data-theme="0" style="background: linear-gradient(135deg, #FFFFFF 50%, #38BDF8 50%);" title="Cyber Mono"></button>
+                            <button class="theme-select-btn w-8 h-8 rounded-full border-2 border-transparent transition-transform hover:scale-110" data-theme="1" style="background: linear-gradient(135deg, #D0BCFF 50%, #F472B6 50%);" title="Amethyst Pulse"></button>
+                            <button class="theme-select-btn w-8 h-8 rounded-full border-2 border-transparent transition-transform hover:scale-110" data-theme="2" style="background: linear-gradient(135deg, #FFB59B 50%, #FBBF24 50%);" title="Solar Flare"></button>
+                            <button class="theme-select-btn w-8 h-8 rounded-full border-2 border-transparent transition-transform hover:scale-110" data-theme="3" style="background: linear-gradient(135deg, #6EE7B7 50%, #38BDF8 50%);" title="Bio Matrix"></button>
+                        </div>
+                    </div>
+
+                    <!-- Skin Selector -->
+                    <div class="w-full flex flex-col gap-1.5 mb-3.5">
+                        <span class="text-[10px] sm:text-xs font-bold text-on-surface-variant uppercase tracking-widest text-left pl-2 opacity-85">Snake Skin</span>
+                        <div id="skin-selector" class="flex p-1 rounded-full border border-outline/30 bg-surface w-full">
+                            <button class="skin-btn flex-1 text-xs sm:text-sm py-1.5 rounded-full font-semibold transition-colors bg-primary-container text-on-primary-container" data-skin="0">Classic</button>
+                            <button class="skin-btn flex-1 text-xs sm:text-sm py-1.5 rounded-full font-semibold transition-colors text-on-surface-variant" data-skin="1">Orbs</button>
+                            <button class="skin-btn flex-1 text-xs sm:text-sm py-1.5 rounded-full font-semibold transition-colors text-on-surface-variant" data-skin="2">Mecha</button>
+                            <button class="skin-btn flex-1 text-xs sm:text-sm py-1.5 rounded-full font-semibold transition-colors text-on-surface-variant" data-skin="3">Neon</button>
+                        </div>
+                    </div>
+
+                    <!-- Difficulty Mode Selector -->
+                    <div class="w-full flex flex-col gap-1.5 mb-5">
+                        <span class="text-[10px] sm:text-xs font-bold text-on-surface-variant uppercase tracking-widest text-left pl-2 opacity-85">Difficulty</span>
+                        <div id="difficulty-selector" class="flex p-1 rounded-full border border-outline/30 bg-surface w-full">
+                            <button class="diff-btn flex-1 text-xs sm:text-sm py-1.5 rounded-full font-semibold transition-colors text-on-surface-variant" data-speed="145" data-mode="Easy">Easy</button>
+                            <button class="diff-btn flex-1 text-xs sm:text-sm py-1.5 rounded-full font-semibold transition-colors bg-primary-container text-on-primary-container" data-speed="105" data-mode="Med">Med</button>
+                            <button class="diff-btn flex-1 text-xs sm:text-sm py-1.5 rounded-full font-semibold transition-colors text-on-surface-variant" data-speed="72" data-mode="Hard">Hard</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Primary Action Buttons -->
+                <div class="w-full flex gap-2.5">
+                    <button id="menu-btn" class="md-btn px-4 bg-surface-variant text-on-surface-variant py-3.5 rounded-full text-base font-bold shadow-sm hover:text-primary hidden items-center justify-center gap-1.5" title="Customize / Main Menu">
+                        <span class="material-symbols-rounded">tune</span>
+                    </button>
+                    <button id="start-btn" class="md-btn flex-1 bg-primary text-on-primary py-3.5 rounded-full text-base sm:text-lg font-extrabold shadow-glow hover:opacity-95 flex items-center justify-center gap-2">
+                        <span class="material-symbols-rounded">play_arrow</span>
+                        Play Now
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Restart Confirmation Modal Overlay -->
+        <div id="confirm-overlay" class="modal-backdrop modal-hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
+            <div class="modal-card bg-surface-container rounded-[28px] p-6 sm:p-7 w-full max-w-xs shadow-md3 flex flex-col items-center text-center border border-outline/25">
+                <div class="w-12 h-12 rounded-2xl bg-[#FF3B30]/15 text-[#FF3B30] flex items-center justify-center mb-3">
+                    <span class="material-symbols-rounded text-3xl">warning</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-primary mb-1">Restart Match?</h2>
+                <p class="text-on-surface-variant text-xs sm:text-sm mb-5">Your current run progress will be reset.</p>
+                <div class="flex gap-3 w-full">
+                    <button id="cancel-restart-btn" class="md-btn flex-1 bg-surface-variant text-on-surface-variant py-2.5 rounded-full text-sm font-bold">Cancel</button>
+                    <button id="confirm-restart-btn" class="md-btn flex-1 bg-[#FF3B30] text-white py-2.5 rounded-full text-sm font-bold shadow-md">Restart</button>
                 </div>
             </div>
         </div>
@@ -322,177 +404,179 @@
         const ctx = canvas.getContext('2d');
         const scoreEl = document.getElementById('score');
         const highScoreEl = document.getElementById('high-score');
-        
+        const comboChip = document.getElementById('combo-chip');
+        const comboText = document.getElementById('combo-text');
+        const difficultyBadge = document.getElementById('difficulty-badge');
+        const statusTicker = document.getElementById('status-ticker');
+
+        // Overlays & Buttons
         const overlay = document.getElementById('ui-overlay');
         const overlayTitle = document.getElementById('overlay-title');
         const overlaySubtitle = document.getElementById('overlay-subtitle');
         const overlayIcon = document.getElementById('overlay-icon');
+        const statsSummary = document.getElementById('stats-summary');
+        const statScore = document.getElementById('stat-score');
+        const statCombo = document.getElementById('stat-combo');
+        const statLength = document.getElementById('stat-length');
+
         const startBtn = document.getElementById('start-btn');
         const menuBtn = document.getElementById('menu-btn');
         const settingsWrapper = document.getElementById('settings-wrapper');
         const diffBtns = document.querySelectorAll('.diff-btn');
-        const difficultySelector = document.getElementById('difficulty-selector');
-        
         const themeSelectBtns = document.querySelectorAll('.theme-select-btn');
-        const themeSelector = document.getElementById('theme-selector');
         const skinSelectBtns = document.querySelectorAll('.skin-btn');
-        const skinSelector = document.getElementById('skin-selector');
-        
+
         const confirmOverlay = document.getElementById('confirm-overlay');
-        const confirmBox = confirmOverlay.querySelector('div');
         const cancelRestartBtn = document.getElementById('cancel-restart-btn');
         const confirmRestartBtn = document.getElementById('confirm-restart-btn');
-        
+
         const tutorialOverlay = document.getElementById('tutorial-overlay');
-        const tutorialBox = document.getElementById('tutorial-box');
         const understoodBtn = document.getElementById('understood-btn');
-
-        function showMainMenu() {
-            playClick();
-            isPlaying = false;
-            isPaused = false;
-            if (animationFrameId) cancelAnimationFrame(animationFrameId);
-            canvas.classList.add('canvas-blurred');
-            
-            pauseBtn.classList.add('hidden');
-            restartBtn.classList.add('hidden');
-            
-            overlayIcon.innerText = 'sports_esports';
-            overlayIcon.className = "material-symbols-rounded text-5xl text-primary mb-2 animate-float";
-            overlayTitle.innerText = "Ready?";
-            overlayTitle.className = "text-3xl font-bold text-primary mb-1";
-            overlaySubtitle.innerText = "Select your style & difficulty";
-            
-            settingsWrapper.classList.remove('hidden');
-            menuBtn.classList.add('hidden');
-            menuBtn.classList.remove('flex');
-            
-            startBtn.innerHTML = '<span class="material-symbols-rounded">play_arrow</span> Play Now';
-            startBtn.className = "md-btn flex-[2] w-full bg-primary text-on-primary py-3.5 rounded-full text-lg font-bold shadow-sm hover:opacity-90 flex items-center justify-center gap-2";
-            
-            overlay.classList.remove('opacity-0', 'pointer-events-none');
-            draw(performance.now());
-        }
-        
-        menuBtn.addEventListener('click', showMainMenu);
-
-        understoodBtn.addEventListener('click', async () => {
-            await initAudio(); // Safely boot up Tone.js on this first interaction
-            playClick();
-            tutorialBox.classList.add('scale-90');
-            tutorialOverlay.classList.add('opacity-0', 'pointer-events-none');
-            // Reveal the main "Play Now" overlay once dismissed
-            overlay.classList.remove('opacity-0', 'pointer-events-none');
-        });
-        
-        // --- Sound Effects Setup (Tone.js) ---
-        let audioInit = false;
-        let synthMove, synthEat, synthDie, synthClick, synthBonus, synthBomb;
-
-        async function initAudio() {
-            if (audioInit) return;
-            await Tone.start();
-            
-            synthMove = new Tone.Synth({
-                oscillator: { type: 'triangle' },
-                envelope: { attack: 0.01, decay: 0.1, sustain: 0, release: 0.05 }
-            }).toDestination();
-            synthMove.volume.value = -20;
-
-            synthEat = new Tone.PolySynth(Tone.Synth, {
-                oscillator: { type: 'sine' },
-                envelope: { attack: 0.01, decay: 0.2, sustain: 0.1, release: 0.2 }
-            }).toDestination();
-            synthEat.volume.value = -12;
-
-            synthDie = new Tone.MembraneSynth().toDestination();
-            synthDie.volume.value = -5;
-
-            synthClick = new Tone.Synth({
-                oscillator: { type: 'sine' },
-                envelope: { attack: 0.01, decay: 0.05, sustain: 0, release: 0.01 }
-            }).toDestination();
-            synthClick.volume.value = -25;
-
-            synthBonus = new Tone.PolySynth(Tone.Synth, {
-                oscillator: { type: 'square' },
-                envelope: { attack: 0.01, decay: 0.1, sustain: 0.2, release: 0.5 }
-            }).toDestination();
-            synthBonus.volume.value = -12;
-
-            synthBomb = new Tone.MembraneSynth({
-                pitchDecay: 0.05,
-                octaves: 4,
-                oscillator: { type: 'square' },
-                envelope: { attack: 0.01, decay: 0.4, sustain: 0.01, release: 0.4 }
-            }).toDestination();
-            synthBomb.volume.value = -2;
-
-            audioInit = true;
-        }
-
-        let lastClickTime = 0;
-
-        function playMove() { if (audioInit) synthMove.triggerAttackRelease("C3", "32n", Tone.now()); }
-        function playEat() { if (audioInit) synthEat.triggerAttackRelease(["C5", "E5", "G5"], "16n", Tone.now()); }
-        function playDie() { if (audioInit) synthDie.triggerAttackRelease("C2", "2n", Tone.now()); }
-        function playClick() { 
-            if (!audioInit) return;
-            const now = Tone.now();
-            // Prevent Tone.js crash if called multiple times in the exact same synchronous execution frame
-            if (now <= lastClickTime) return; 
-            lastClickTime = now;
-            synthClick.triggerAttackRelease("G4", "64n", now); 
-        }
-        function playBonus() { if (audioInit) synthBonus.triggerAttackRelease(["E5", "G5", "C6"], "8n", Tone.now()); }
-        function playBomb() { if (audioInit) synthBomb.triggerAttackRelease("C2", "4n", Tone.now()); }
-
-        // Initialize audio on first interaction seamlessly
-        document.body.addEventListener('click', initAudio, { once: true });
-        document.body.addEventListener('keydown', initAudio, { once: true });
-        // -------------------------------------
 
         const pauseBtn = document.getElementById('pause-btn');
         const restartBtn = document.getElementById('restart-btn');
+        const muteBtn = document.getElementById('mute-btn');
+        const muteIcon = document.getElementById('mute-icon');
+        const dpadToggleBtn = document.getElementById('dpad-toggle-btn');
+        const dpadContainer = document.getElementById('dpad-container');
 
-        // Themes Data (Refined with true Material 3 Specs)
+        let audioInit = false;
+        let isMuted = false;
+        let synthMove, synthEat, synthDie, synthClick, synthBonus, synthBomb;
+        let lastAudioTimes = { move: 0, eat: 0, die: 0, click: 0, bonus: 0, bomb: 0 };
+
+        async function initAudio() {
+            if (audioInit) return;
+            try {
+                await Tone.start();
+
+                synthMove = new Tone.Synth({
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.005, decay: 0.06, sustain: 0, release: 0.03 }
+                }).toDestination();
+                synthMove.volume.value = -21;
+
+                synthEat = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.008, decay: 0.18, sustain: 0.08, release: 0.18 }
+                }).toDestination();
+                synthEat.volume.value = -11;
+
+                synthDie = new Tone.MembraneSynth().toDestination();
+                synthDie.volume.value = -4;
+
+                synthClick = new Tone.Synth({
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.005, decay: 0.04, sustain: 0, release: 0.01 }
+                }).toDestination();
+                synthClick.volume.value = -22;
+
+                synthBonus = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.15, release: 0.4 }
+                }).toDestination();
+                synthBonus.volume.value = -10;
+
+                synthBomb = new Tone.MembraneSynth({
+                    pitchDecay: 0.06,
+                    octaves: 4,
+                    oscillator: { type: 'square' },
+                    envelope: { attack: 0.005, decay: 0.4, sustain: 0.01, release: 0.35 }
+                }).toDestination();
+                synthBomb.volume.value = -2;
+
+                audioInit = true;
+            } catch (err) {
+                // Gracefully ignore audio errors if blocked by browser policy
+            }
+        }
+
+        function safeTime(channel) {
+            const now = Tone.now();
+            const scheduled = Math.max(now, lastAudioTimes[channel] + 0.015);
+            lastAudioTimes[channel] = scheduled;
+            return scheduled;
+        }
+
+        function playMove() {
+            if (!audioInit || isMuted) return;
+            try { synthMove.triggerAttackRelease("D3", "32n", safeTime('move')); } catch (e) {}
+        }
+        function playEat(combo = 1) {
+            if (!audioInit || isMuted) return;
+            try {
+                const notes = [["C5", "E5"], ["D5", "F#5"], ["E5", "G#5"], ["G5", "B5"], ["A5", "C#6", "E6"]];
+                const chord = notes[Math.min(combo - 1, notes.length - 1)];
+                synthEat.triggerAttackRelease(chord, "16n", safeTime('eat'));
+            } catch (e) {}
+        }
+        function playDie() {
+            if (!audioInit || isMuted) return;
+            try { synthDie.triggerAttackRelease("A1", "2n", safeTime('die')); } catch (e) {}
+        }
+        function playClick() {
+            if (!audioInit || isMuted) return;
+            try { synthClick.triggerAttackRelease("A4", "64n", safeTime('click')); } catch (e) {}
+        }
+        function playBonus() {
+            if (!audioInit || isMuted) return;
+            try { synthBonus.triggerAttackRelease(["E5", "G#5", "B5", "E6"], "8n", safeTime('bonus')); } catch (e) {}
+        }
+        function playBomb() {
+            if (!audioInit || isMuted) return;
+            try { synthBomb.triggerAttackRelease("F1", "4n", safeTime('bomb')); } catch (e) {}
+        }
+
+        muteBtn.addEventListener('click', async () => {
+            await initAudio();
+            isMuted = !isMuted;
+            muteIcon.innerText = isMuted ? 'volume_off' : 'volume_up';
+            if (!isMuted) playClick();
+        });
+
         const palettes = [
-            { // Monochrome (Refined for high contrast)
-                '--color-bg': '#000000', '--color-surface': '#121212', '--color-surface-variant': '#333333', '--color-on-surface-variant': '#B3B3B3',
-                '--color-primary': '#FFFFFF', '--color-on-primary': '#000000', '--color-primary-container': '#888888', '--color-on-primary-container': '#FFFFFF',
-                '--color-tertiary': '#E0E0E0', '--color-on-tertiary': '#000000', '--color-surface-container': '#1A1A1A', '--color-surface-container-high': '#1F1F1F',
-                '--color-surface-container-highest': '#2A2A2A', '--color-outline': '#666666'
+            { // 0: Cyber Mono
+                '--color-bg': '#090A0F', '--color-surface': '#12151E', '--color-surface-variant': '#292E3E', '--color-on-surface-variant': '#A6B0C3',
+                '--color-primary': '#FFFFFF', '--color-primary-glow': 'rgba(255, 255, 255, 0.28)', '--color-on-primary': '#090A0F',
+                '--color-primary-container': '#3B4254', '--color-on-primary-container': '#FFFFFF',
+                '--color-tertiary': '#38BDF8', '--color-on-tertiary': '#062232',
+                '--color-surface-container': '#161A24', '--color-surface-container-high': '#1B202C',
+                '--color-surface-container-highest': '#212736', '--color-outline': '#4E566A'
             },
-            { // Lavender (High Visibility)
-                '--color-bg': '#141218', '--color-surface': '#211F26', '--color-surface-variant': '#49454F', '--color-on-surface-variant': '#CAC4D0',
-                '--color-primary': '#D0BCFF', '--color-on-primary': '#381E72', '--color-primary-container': '#7856C4', '--color-on-primary-container': '#EADDFF',
-                '--color-tertiary': '#F2B8B5', '--color-on-tertiary': '#601410', '--color-surface-container': '#211F26', '--color-surface-container-high': '#2D2536',
-                '--color-surface-container-highest': '#362C40', '--color-outline': '#938F99'
+            { // 1: Amethyst Pulse
+                '--color-bg': '#120D1B', '--color-surface': '#1D162B', '--color-surface-variant': '#3D3154', '--color-on-surface-variant': '#CBC0DF',
+                '--color-primary': '#E2D4FF', '--color-primary-glow': 'rgba(208, 188, 255, 0.32)', '--color-on-primary': '#2E155B',
+                '--color-primary-container': '#63449E', '--color-on-primary-container': '#F2EAFF',
+                '--color-tertiary': '#F472B6', '--color-on-tertiary': '#4A0E2E',
+                '--color-surface-container': '#1B1427', '--color-surface-container-high': '#241B35',
+                '--color-surface-container-highest': '#2C2140', '--color-outline': '#7D6E99'
             },
-            { // Peach (High Visibility)
-                '--color-bg': '#1F1A17', '--color-surface': '#2B221E', '--color-surface-variant': '#51443A', '--color-on-surface-variant': '#D5C3B5',
-                '--color-primary': '#FFB59B', '--color-on-primary': '#55200C', '--color-primary-container': '#A65636', '--color-on-primary-container': '#FFDBD1',
-                '--color-tertiary': '#E4CFA9', '--color-on-tertiary': '#432C06', '--color-surface-container': '#2B221E', '--color-surface-container-high': '#352721',
-                '--color-surface-container-highest': '#3D2E27', '--color-outline': '#9E8D81'
+            { // 2: Solar Flare
+                '--color-bg': '#18100C', '--color-surface': '#261A14', '--color-surface-variant': '#4A352B', '--color-on-surface-variant': '#D9C2B6',
+                '--color-primary': '#FFBDA6', '--color-primary-glow': 'rgba(255, 181, 155, 0.32)', '--color-on-primary': '#4E1C09',
+                '--color-primary-container': '#944527', '--color-on-primary-container': '#FFDBD0',
+                '--color-tertiary': '#FBBF24', '--color-on-tertiary': '#3E2700',
+                '--color-surface-container': '#221712', '--color-surface-container-high': '#2C1E18',
+                '--color-surface-container-highest': '#36261E', '--color-outline': '#917669'
             },
-            { // Ocean (High Visibility)
-                '--color-bg': '#0F1419', '--color-surface': '#1A1F25', '--color-surface-variant': '#42474E', '--color-on-surface-variant': '#C2C7CF',
-                '--color-primary': '#A8C7FA', '--color-on-primary': '#062E6F', '--color-primary-container': '#4271B3', '--color-on-primary-container': '#D6E3FF',
-                '--color-tertiary': '#FFB4AB', '--color-on-tertiary': '#690005', '--color-surface-container': '#1A1F25', '--color-surface-container-high': '#252C36',
-                '--color-surface-container-highest': '#2E3640', '--color-outline': '#8C9199'
+            { // 3: Bio Matrix
+                '--color-bg': '#071412', '--color-surface': '#0F221F', '--color-surface-variant': '#23443E', '--color-on-surface-variant': '#A9CFC7',
+                '--color-primary': '#6EE7B7', '--color-primary-glow': 'rgba(110, 231, 183, 0.3)', '--color-on-primary': '#043927',
+                '--color-primary-container': '#1B6E53', '--color-on-primary-container': '#D1FAE5',
+                '--color-tertiary': '#38BDF8', '--color-on-tertiary': '#082F49',
+                '--color-surface-container': '#0E1F1C', '--color-surface-container-high': '#152A26',
+                '--color-surface-container-highest': '#1B3530', '--color-outline': '#4B7A70'
             }
         ];
 
         let currentThemeIdx = 0;
-
-        // Material Theme Colors for Canvas (dynamically synced)
         const colors = {
             appBg: palettes[0]['--color-bg'],
-            bg: palettes[0]['--color-surface-container-highest'], 
+            bg: palettes[0]['--color-surface-container-highest'],
             bgAlt: palettes[0]['--color-surface-container-high'],
             primary: palettes[0]['--color-primary'],
-            primaryDark: palettes[0]['--color-primary-container'], 
-            tertiary: palettes[0]['--color-tertiary'], 
+            primaryDark: palettes[0]['--color-primary-container'],
+            tertiary: palettes[0]['--color-tertiary'],
             outline: palettes[0]['--color-outline']
         };
 
@@ -508,369 +592,577 @@
             colors.primaryDark = p['--color-primary-container'];
             colors.tertiary = p['--color-tertiary'];
             colors.outline = p['--color-outline'];
-            if (!isPlaying) draw(performance.now());
         }
 
         themeSelectBtns.forEach(btn => {
             btn.addEventListener('click', (e) => {
                 playClick();
                 themeSelectBtns.forEach(b => {
-                    b.classList.remove('border-primary', 'active-theme');
+                    b.classList.remove('border-primary', 'ring-2', 'ring-primary/40');
                     b.classList.add('border-transparent');
                 });
                 const target = e.currentTarget;
                 target.classList.remove('border-transparent');
-                target.classList.add('border-primary', 'active-theme');
+                target.classList.add('border-primary', 'ring-2', 'ring-primary/40');
                 currentThemeIdx = parseInt(target.getAttribute('data-theme'));
                 applyTheme(currentThemeIdx);
             });
         });
 
-        // Skins Data
-        const skins = ['Classic', 'Dots', 'Blocky', 'Neon'];
+        const skins = ['Classic', 'Orbs', 'Mecha', 'Neon'];
         let currentSkinIdx = 0;
 
         skinSelectBtns.forEach(btn => {
             btn.addEventListener('click', (e) => {
                 playClick();
                 skinSelectBtns.forEach(b => {
-                    b.classList.remove('bg-primary-container', 'text-on-primary-container', 'active-skin');
+                    b.classList.remove('bg-primary-container', 'text-on-primary-container');
                     b.classList.add('text-on-surface-variant');
                 });
                 const target = e.currentTarget;
                 target.classList.remove('text-on-surface-variant');
-                target.classList.add('bg-primary-container', 'text-on-primary-container', 'active-skin');
+                target.classList.add('bg-primary-container', 'text-on-primary-container');
                 currentSkinIdx = parseInt(target.getAttribute('data-skin'));
-                if (!isPlaying) draw(performance.now());
             });
         });
 
-        // Handle Difficulty Selection
         let currentDifficulty = 'Med';
+        let baseSpeed = 105;
+        let speed = 105;
+
         diffBtns.forEach(btn => {
             btn.addEventListener('click', (e) => {
                 playClick();
                 diffBtns.forEach(b => {
-                    b.classList.remove('bg-primary-container', 'text-on-primary-container', 'active-diff');
+                    b.classList.remove('bg-primary-container', 'text-on-primary-container');
                     b.classList.add('text-on-surface-variant');
                 });
                 const target = e.currentTarget;
                 target.classList.remove('text-on-surface-variant');
-                target.classList.add('bg-primary-container', 'text-on-primary-container', 'active-diff');
-                speed = parseInt(target.getAttribute('data-speed'));
-                currentDifficulty = target.innerText.trim();
+                target.classList.add('bg-primary-container', 'text-on-primary-container');
+                baseSpeed = parseInt(target.getAttribute('data-speed'));
+                speed = baseSpeed;
+                currentDifficulty = target.getAttribute('data-mode');
+                difficultyBadge.innerText = currentDifficulty;
             });
         });
 
-        // Game State Variables
         let cols = 20;
         let rows = 20;
-        let tileSize = 20;
-        let speed = 110; 
-        
-        // High Refresh Rate Render Loop Variables
-        let animationFrameId;
-        let lastTime = 0;
-        let accumulatedTime = 0;
-        
-        // Advanced Input Handling
-        let inputQueue = [];
+        let tileSize = 24;
 
+        let animationFrameId = null;
+        let lastTime = performance.now();
+        let accumulatedTime = 0;
+
+        let inputQueue = [];
         let isPlaying = false;
         let isPaused = false;
+
+        // Snake segments store { x, y, prevX, prevY } for smooth 60fps sub-tick interpolation
         let snake = [];
-        let food = { x: 0, y: 0 };
+        let food = { x: 8, y: 6, spawnScale: 0 };
         let obstacles = [];
+        let nextObstacles = []; // Warning telegraphs before obstacles shift
+        let isWarningObstacles = false;
         let specialItems = [];
-        let dx = 0, dy = -1; 
+        let particles = [];
+        let floatingTexts = [];
+        let shockwaves = [];
+
+        let dx = 0, dy = -1;
         let score = 0;
-        let highScore = parseInt(sessionStorage.getItem('tntSnakeHighScore')) || 0;
+        let combo = 1;
+        let maxCombo = 1;
+        let comboTimer = 0;
+        const COMBO_MAX_TICKS = 22;
+
         let obstacleTimer = 0;
-        let obstacleShiftRate = 0;
+        let obstacleShiftRate = 110;
 
+        // Load high score safely from localStorage with fallback
+        let highScore = 0;
+        try {
+            highScore = parseInt(localStorage.getItem('tntSnakeHighScore')) || 0;
+        } catch (e) {
+            highScore = 0;
+        }
         highScoreEl.innerText = highScore;
-        let touchStartX = 0, touchStartY = 0;
 
-        function generateObstacles() {
-            obstacles = [];
+        function spawnParticles(gridX, gridY, color, count = 16, speedMult = 1) {
+            const cx = (gridX + 0.5) * tileSize;
+            const cy = (gridY + 0.5) * tileSize;
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+                const spd = (1.5 + Math.random() * 3.5) * speedMult * (tileSize / 24);
+                particles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * spd,
+                    vy: Math.sin(angle) * spd,
+                    radius: (2 + Math.random() * 3.5) * (tileSize / 24),
+                    color: color,
+                    alpha: 1,
+                    decay: 0.022 + Math.random() * 0.02
+                });
+            }
+        }
+
+        function spawnShockwave(gridX, gridY, color, maxRadiusTiles = 3.5) {
+            shockwaves.push({
+                x: (gridX + 0.5) * tileSize,
+                y: (gridY + 0.5) * tileSize,
+                radius: tileSize * 0.2,
+                maxRadius: tileSize * maxRadiusTiles,
+                color: color,
+                alpha: 0.9
+            });
+        }
+
+        function spawnFloatingText(gridX, gridY, text, color = '#FFFFFF', scale = 1) {
+            floatingTexts.push({
+                x: (gridX + 0.5) * tileSize,
+                y: (gridY + 0.2) * tileSize,
+                text: text,
+                color: color,
+                alpha: 1,
+                vy: -1.2 * (tileSize / 24),
+                scale: scale
+            });
+        }
+
+        function computeSafeObstacles() {
+            const result = [];
             let count = 0;
-            if (currentDifficulty === 'Med') count = 5;
-            if (currentDifficulty === 'Hard') count = 15;
-            
-            let attempts = 0;
-            let midX = Math.floor(cols / 2);
-            let midY = Math.floor(rows / 2);
+            if (currentDifficulty === 'Med') count = 6;
+            if (currentDifficulty === 'Hard') count = 14;
 
-            while(obstacles.length < count && attempts < 300) {
+            let attempts = 0;
+            const midX = Math.floor(cols / 2);
+            const midY = Math.floor(rows / 2);
+
+            while (result.length < count && attempts < 350) {
                 attempts++;
-                let ox = Math.floor(Math.random() * cols);
-                let oy = Math.floor(Math.random() * rows);
-                
+                const ox = Math.floor(Math.random() * cols);
+                const oy = Math.floor(Math.random() * rows);
+
                 let isSafe = true;
-                
-                // Prevent overlap with food
                 if (ox === food.x && oy === food.y) isSafe = false;
-                
-                // Prevent overlap with special items
+
                 for (let spec of specialItems) {
                     if (spec.x === ox && spec.y === oy) isSafe = false;
                 }
-                
-                // Prevent overlap with snake and ensure safety radius around head
+
                 if (snake && snake.length > 0) {
-                    let head = snake[0];
+                    const head = snake[0];
                     for (let part of snake) {
                         if (part.x === ox && part.y === oy) isSafe = false;
                     }
-                    // Manhattan distance of 5 ensures it never traps you instantly
+                    // Keep Manhattan distance >= 5 from snake head AND out of direct line of sight ahead
                     if (Math.abs(head.x - ox) + Math.abs(head.y - oy) < 5) isSafe = false;
                 } else {
-                    // Keep center clear for the initial spawn
                     if (ox >= midX - 4 && ox <= midX + 4 && oy >= midY - 4 && oy <= midY + 4) isSafe = false;
                 }
-                
-                // Prevent overlap with existing blocks
-                if (obstacles.some(o => o.x === ox && o.y === oy)) isSafe = false;
-                
-                if (isSafe) obstacles.push({x: ox, y: oy});
+
+                if (result.some(o => o.x === ox && o.y === oy)) isSafe = false;
+
+                if (isSafe) result.push({ x: ox, y: oy, scale: 0 });
             }
+            return result;
+        }
+
+        function setupPreviewState() {
+            const midX = Math.floor(cols / 2);
+            const midY = Math.floor(rows / 2);
+            snake = [
+                { x: midX, y: midY, prevX: midX, prevY: midY },
+                { x: midX, y: midY + 1, prevX: midX, prevY: midY + 1 },
+                { x: midX, y: midY + 2, prevX: midX, prevY: midY + 2 },
+                { x: midX - 1, y: midY + 2, prevX: midX - 1, prevY: midY + 2 }
+            ];
+            dx = 0;
+            dy = -1;
+            food = { x: Math.max(2, midX + 3), y: Math.max(2, midY - 2), spawnScale: 1 };
+            obstacles = computeSafeObstacles();
+            obstacles.forEach(o => o.scale = 1);
         }
 
         function initGame() {
-            let midX = Math.floor(cols / 2);
-            let midY = Math.floor(rows / 2);
-            snake = [{ x: midX, y: midY }, { x: midX, y: midY + 1 }, { x: midX, y: midY + 2 }];
-            generateObstacles();
+            const midX = Math.floor(cols / 2);
+            const midY = Math.floor(rows / 2);
+            snake = [
+                { x: midX, y: midY, prevX: midX, prevY: midY },
+                { x: midX, y: midY + 1, prevX: midX, prevY: midY + 1 },
+                { x: midX, y: midY + 2, prevX: midX, prevY: midY + 2 }
+            ];
+
             specialItems = [];
+            particles = [];
+            floatingTexts = [];
+            shockwaves = [];
+            nextObstacles = [];
+            isWarningObstacles = false;
             inputQueue = [];
-            dx = 0; dy = -1;
+            dx = 0;
+            dy = -1;
             score = 0;
-            
+            combo = 1;
+            maxCombo = 1;
+            comboTimer = 0;
+            speed = baseSpeed;
+
             obstacleTimer = 0;
-            if (currentDifficulty === 'Med') obstacleShiftRate = 120;
-            if (currentDifficulty === 'Hard') obstacleShiftRate = 70;
-            
+            if (currentDifficulty === 'Med') obstacleShiftRate = 110;
+            if (currentDifficulty === 'Hard') obstacleShiftRate = 68;
+
+            obstacles = computeSafeObstacles();
             updateScoreDisplay();
+            updateComboUI();
             spawnFood();
-            
+
             isPlaying = true;
             isPaused = false;
-            
-            overlay.classList.add('opacity-0', 'pointer-events-none');
+
+            overlay.classList.add('modal-hidden');
+            confirmOverlay.classList.add('modal-hidden');
             canvas.classList.remove('canvas-blurred');
-            document.getElementById('game-wrapper').classList.remove('animate-shake');
-            
+            document.getElementById('game-container').classList.remove('animate-shake');
+
             pauseBtn.classList.remove('hidden');
             restartBtn.classList.remove('hidden');
-            pauseBtn.innerHTML = '<span class="material-symbols-rounded text-xl">pause</span>';
-            
-            // Kickstart the High Refresh Rate engine
-            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            pauseBtn.innerHTML = '<span class="material-symbols-rounded text-lg sm:text-xl">pause</span>';
+
             lastTime = performance.now();
             accumulatedTime = 0;
-            animationFrameId = requestAnimationFrame(gameLoop);
         }
 
-        function gameOver() {
-            playDie();
+        function showMainMenu() {
+            playClick();
             isPlaying = false;
-            cancelAnimationFrame(animationFrameId);
-            
-            if (score > highScore) {
-                highScore = score;
-                sessionStorage.setItem('tntSnakeHighScore', highScore);
-                highScoreEl.innerText = highScore;
-            }
-            
+            isPaused = false;
             canvas.classList.add('canvas-blurred');
-            const wrapper = document.getElementById('game-wrapper');
-            wrapper.classList.remove('animate-shake');
-            void wrapper.offsetWidth; // trigger reflow
-            wrapper.classList.add('animate-shake');
-            
+
             pauseBtn.classList.add('hidden');
             restartBtn.classList.add('hidden');
-            
+            comboChip.classList.add('hidden');
+
+            overlayIcon.innerText = 'sports_esports';
+            overlayIcon.className = "material-symbols-rounded text-4xl text-primary";
+            overlayTitle.innerText = "Ready?";
+            overlayTitle.className = "text-2xl sm:text-3xl font-extrabold text-primary mb-0.5";
+            overlaySubtitle.innerText = "Customize your arena & snake style";
+
+            statsSummary.classList.add('hidden');
+            statsSummary.classList.remove('grid');
+            settingsWrapper.classList.remove('hidden');
+            menuBtn.classList.add('hidden');
+            menuBtn.classList.remove('flex');
+
+            startBtn.innerHTML = '<span class="material-symbols-rounded">play_arrow</span> Play Now';
+            startBtn.className = "md-btn flex-1 bg-primary text-on-primary py-3.5 rounded-full text-base sm:text-lg font-extrabold shadow-glow hover:opacity-95 flex items-center justify-center gap-2";
+
+            overlay.classList.remove('modal-hidden');
+            setupPreviewState();
+        }
+
+        function triggerGameOver(reason = "Crashed!") {
+            playDie();
+            isPlaying = false;
+
+            if (snake.length > 0) {
+                spawnParticles(snake[0].x, snake[0].y, '#FF3B30', 28, 1.4);
+                spawnShockwave(snake[0].x, snake[0].y, '#FF3B30', 4.5);
+            }
+
+            if (score > highScore) {
+                highScore = score;
+                try { localStorage.setItem('tntSnakeHighScore', highScore); } catch (e) {}
+                highScoreEl.innerText = highScore;
+            }
+
+            canvas.classList.add('canvas-blurred');
+            const container = document.getElementById('game-container');
+            container.classList.remove('animate-shake');
+            void container.offsetWidth;
+            container.classList.add('animate-shake');
+
+            pauseBtn.classList.add('hidden');
+            restartBtn.classList.add('hidden');
+            comboChip.classList.add('hidden');
+
             settingsWrapper.classList.add('hidden');
+            statsSummary.classList.remove('hidden');
+            statsSummary.classList.add('grid');
+            statScore.innerText = score;
+            statCombo.innerText = `x${maxCombo}`;
+            statLength.innerText = snake.length;
+
             menuBtn.classList.remove('hidden');
             menuBtn.classList.add('flex');
-            
-            overlayIcon.innerText = 'sentiment_dissatisfied';
-            overlayIcon.className = "material-symbols-rounded text-5xl text-tertiary mb-2";
+
+            overlayIcon.innerText = 'skull';
+            overlayIcon.className = "material-symbols-rounded text-4xl text-[#FF3B30]";
             overlayTitle.innerText = "Game Over";
-            overlayTitle.className = "text-3xl font-bold text-tertiary mb-2";
-            overlaySubtitle.innerText = `Final Score: ${score}`;
-            
-            startBtn.innerHTML = '<span class="material-symbols-rounded">refresh</span> Try Again';
-            startBtn.className = "md-btn flex-[2] w-full bg-tertiary text-on-tertiary py-3.5 rounded-full text-lg font-bold shadow-sm hover:opacity-90 flex items-center justify-center gap-2";
-            
-            overlay.classList.remove('opacity-0', 'pointer-events-none');
-            draw(performance.now()); // Render final state clearly
+            overlayTitle.className = "text-2xl sm:text-3xl font-extrabold text-[#FF3B30] mb-0.5";
+            overlaySubtitle.innerText = reason;
+
+            startBtn.innerHTML = '<span class="material-symbols-rounded">replay</span> Play Again';
+            startBtn.className = "md-btn flex-1 bg-primary text-on-primary py-3.5 rounded-full text-base sm:text-lg font-extrabold shadow-glow hover:opacity-95 flex items-center justify-center gap-2";
+
+            overlay.classList.remove('modal-hidden');
         }
 
         function togglePause() {
             if (!isPlaying) return;
             playClick();
             isPaused = !isPaused;
-            
+
             if (isPaused) {
-                cancelAnimationFrame(animationFrameId);
                 canvas.classList.add('canvas-blurred');
-                pauseBtn.innerHTML = '<span class="material-symbols-rounded text-xl">play_arrow</span>';
-                
+                pauseBtn.innerHTML = '<span class="material-symbols-rounded text-lg sm:text-xl">play_arrow</span>';
+
                 overlayIcon.innerText = 'pause_circle';
-                overlayIcon.className = "material-symbols-rounded text-5xl text-primary mb-2 animate-float";
-                overlayTitle.innerText = "Paused";
-                overlayTitle.className = "text-3xl font-bold text-primary mb-2";
-                overlaySubtitle.innerText = "Take a breath.";
-                
+                overlayIcon.className = "material-symbols-rounded text-4xl text-primary";
+                overlayTitle.innerText = "Game Paused";
+                overlayTitle.className = "text-2xl sm:text-3xl font-extrabold text-primary mb-0.5";
+                overlaySubtitle.innerText = `Current Score: ${score} • Take a breather`;
+
+                statsSummary.classList.add('hidden');
+                statsSummary.classList.remove('grid');
                 settingsWrapper.classList.add('hidden');
                 menuBtn.classList.remove('hidden');
                 menuBtn.classList.add('flex');
-                
+
                 startBtn.innerHTML = '<span class="material-symbols-rounded">play_arrow</span> Resume';
-                startBtn.className = "md-btn flex-[2] w-full bg-primary text-on-primary py-3.5 rounded-full text-lg font-bold shadow-sm hover:opacity-90 flex items-center justify-center gap-2";
-                
-                overlay.classList.remove('opacity-0', 'pointer-events-none');
-                draw(performance.now()); // Ensure board remains drawn behind blur
+                startBtn.className = "md-btn flex-1 bg-primary text-on-primary py-3.5 rounded-full text-base sm:text-lg font-extrabold shadow-glow hover:opacity-95 flex items-center justify-center gap-2";
+
+                overlay.classList.remove('modal-hidden');
             } else {
                 lastTime = performance.now();
-                animationFrameId = requestAnimationFrame(gameLoop);
                 canvas.classList.remove('canvas-blurred');
-                pauseBtn.innerHTML = '<span class="material-symbols-rounded text-xl">pause</span>';
-                overlay.classList.add('opacity-0', 'pointer-events-none');
+                pauseBtn.innerHTML = '<span class="material-symbols-rounded text-lg sm:text-xl">pause</span>';
+                overlay.classList.add('modal-hidden');
             }
-        }
-
-        // --- Core Engine Loop (Time-based Logic decoupled from rendering) ---
-        function gameLoop(timestamp) {
-            if (!isPlaying || isPaused) return;
-            
-            animationFrameId = requestAnimationFrame(gameLoop);
-            
-            const deltaTime = timestamp - lastTime;
-            lastTime = timestamp;
-            accumulatedTime += deltaTime;
-            
-            // Prevent spiral-of-death if user switches tabs causing massive time accumulation
-            if (accumulatedTime > 1000) accumulatedTime = speed; 
-            
-            // Run logic updates consistently based on selected speed
-            while (accumulatedTime >= speed) {
-                update();
-                accumulatedTime -= speed;
-            }
-            
-            // Draw every single frame monitor supports (smoothly interpolates visual fx)
-            draw(timestamp);
         }
 
         function update() {
-            // Process queued inputs
+            // Save current positions as prevX/prevY for smooth sub-tick interpolation
+            for (let i = 0; i < snake.length; i++) {
+                snake[i].prevX = snake[i].x;
+                snake[i].prevY = snake[i].y;
+            }
+
+            // Process next buffered directional input
             if (inputQueue.length > 0) {
                 const nextMove = inputQueue.shift();
                 dx = nextMove.dx;
                 dy = nextMove.dy;
             }
-            
-            const head = { x: snake[0].x + dx, y: snake[0].y + dy };
-            
-            // Collision Rules
-            if (head.x < 0 || head.x >= cols || head.y < 0 || head.y >= rows) return gameOver();
-            for (let i = 0; i < snake.length; i++) {
-                if (head.x === snake[i].x && head.y === snake[i].y) return gameOver();
+
+            const head = {
+                x: snake[0].x + dx,
+                y: snake[0].y + dy,
+                prevX: snake[0].x,
+                prevY: snake[0].y
+            };
+
+            // 1. Wall Boundary Collision
+            if (head.x < 0 || head.x >= cols || head.y < 0 || head.y >= rows) {
+                return triggerGameOver("Slammed into the arena perimeter!");
             }
+
+            // 2. Obstacle Collision
             for (let i = 0; i < obstacles.length; i++) {
-                if (head.x === obstacles[i].x && head.y === obstacles[i].y) return gameOver();
-            }
-            
-            snake.unshift(head); 
-            
-            // Dynamic Obstacle Shifting
-            if (currentDifficulty !== 'Easy') {
-                obstacleTimer++;
-                if (obstacleTimer >= obstacleShiftRate) {
-                    obstacleTimer = 0;
-                    generateObstacles(); // Repositions blocks safely away from snake head
+                if (head.x === obstacles[i].x && head.y === obstacles[i].y) {
+                    return triggerGameOver("Crushed against a barrier block!");
                 }
             }
-            
-            // Special Items Interaction (Golden Ball / Ticking Bomb)
+
+            // 3. Self Collision (Ignore the very last tail tip unless eating food on this exact tile)
+            const willEatFood = (head.x === food.x && head.y === food.y);
+            const checkLimit = willEatFood ? snake.length : snake.length - 1;
+            for (let i = 0; i < checkLimit; i++) {
+                if (head.x === snake[i].x && head.y === snake[i].y) {
+                    return triggerGameOver("Tangled into your own tail!");
+                }
+            }
+
+            // Advance snake body coordinates
+            for (let i = snake.length - 1; i > 0; i--) {
+                snake[i].x = snake[i - 1].x;
+                snake[i].y = snake[i - 1].y;
+            }
+            snake[0].x = head.x;
+            snake[0].y = head.y;
+
+            // Combo Timer Decay
+            if (combo > 1) {
+                comboTimer--;
+                if (comboTimer <= 0) {
+                    combo = 1;
+                    updateComboUI();
+                }
+            }
+
+            // Dynamic Obstacle Shifting with Telegraph Warning
+            if (currentDifficulty !== 'Easy') {
+                obstacleTimer++;
+                const warningThreshold = obstacleShiftRate - 18;
+
+                if (obstacleTimer === warningThreshold) {
+                    nextObstacles = computeSafeObstacles();
+                    isWarningObstacles = true;
+                    spawnFloatingText(cols / 2 - 0.5, 1.5, "WALLS SHIFTING!", "#38BDF8", 0.95);
+                } else if (obstacleTimer >= obstacleShiftRate) {
+                    obstacleTimer = 0;
+                    // Ensure none of the pre-computed obstacles are now on the snake head
+                    obstacles = nextObstacles.filter(o => {
+                        for (let part of snake) {
+                            if (part.x === o.x && part.y === o.y) return false;
+                        }
+                        return true;
+                    });
+                    nextObstacles = [];
+                    isWarningObstacles = false;
+                }
+            }
+
+            // Special Items Interaction (Gold Orb & TNT Bomb)
             for (let i = specialItems.length - 1; i >= 0; i--) {
-                let item = specialItems[i];
-                item.timer--; // Tick down the bomb/gold timer
-                
+                const item = specialItems[i];
+                item.timer--;
+
                 if (head.x === item.x && head.y === item.y) {
                     if (item.type === 'gold') {
                         playBonus();
-                        
-                        // Scale bonus dynamically based on difficulty and current score
-                        let minBonus = 20, maxBonus = 40, scoreMulti = 0.05;
-                        if (currentDifficulty === 'Med') { minBonus = 30; maxBonus = 60; scoreMulti = 0.10; }
-                        if (currentDifficulty === 'Hard') { minBonus = 40; maxBonus = 80; scoreMulti = 0.15; }
-                        
-                        let randomBase = Math.floor(Math.random() * (maxBonus - minBonus + 1)) + minBonus;
-                        let scalingBonus = Math.floor(score * scoreMulti);
-                        let finalBonus = randomBase + scalingBonus;
-                        
+                        let minBonus = 25, maxBonus = 45, scoreMulti = 0.06;
+                        if (currentDifficulty === 'Med') { minBonus = 35; maxBonus = 65; scoreMulti = 0.10; }
+                        if (currentDifficulty === 'Hard') { minBonus = 50; maxBonus = 90; scoreMulti = 0.15; }
+
+                        const randomBase = Math.floor(Math.random() * (maxBonus - minBonus + 1)) + minBonus;
+                        const finalBonus = randomBase + Math.floor(score * scoreMulti);
                         score += finalBonus;
+
+                        combo = Math.min(5, combo + 1);
+                        maxCombo = Math.max(maxCombo, combo);
+                        comboTimer = COMBO_MAX_TICKS;
+                        updateComboUI();
+
+                        spawnParticles(item.x, item.y, '#FFD700', 26, 1.3);
+                        spawnShockwave(item.x, item.y, '#FFD700', 3.8);
+                        spawnFloatingText(item.x, item.y, `+${finalBonus} GOLD!`, '#FFD700', 1.25);
                     } else if (item.type === 'bomb') {
                         playBomb();
-                        const isBlinking = item.timer < 15;
-                        
-                        if (isBlinking) {
-                            score -= 100;
-                            // Reduce size by 5 (keep minimum length of 3)
-                            for(let k = 0; k < 5; k++) {
-                                if (snake.length > 3) snake.pop();
+                        const isCritical = item.timer < 18;
+                        const penalty = isCritical ? 100 : 10;
+                        const shrinkCount = isCritical ? 5 : 1;
+
+                        score = Math.max(0, score - penalty);
+                        combo = 1;
+                        comboTimer = 0;
+                        updateComboUI();
+
+                        for (let k = 0; k < shrinkCount; k++) {
+                            if (snake.length > 3) {
+                                const removed = snake.pop();
+                                spawnParticles(removed.x, removed.y, '#FF3B30', 6, 0.8);
                             }
-                        } else {
-                            score -= 10;
-                            // Reduce size by 1 (keep minimum length of 3)
-                            if (snake.length > 3) snake.pop();
                         }
-                        
-                        if (score < 0) score = 0;
-                        
-                        // Devastating visual screen shake
-                        const wrapper = document.getElementById('game-wrapper');
-                        wrapper.classList.remove('animate-shake');
-                        void wrapper.offsetWidth;
-                        wrapper.classList.add('animate-shake');
+
+                        spawnParticles(item.x, item.y, '#FF3B30', isCritical ? 34 : 20, isCritical ? 1.6 : 1.1);
+                        spawnParticles(item.x, item.y, '#FFA500', 14, 1.0);
+                        spawnShockwave(item.x, item.y, '#FF3B30', isCritical ? 5.0 : 3.2);
+                        spawnFloatingText(
+                            item.x,
+                            item.y,
+                            isCritical ? `BOOM! -${penalty}` : `TNT -${penalty}`,
+                            '#FF3B30',
+                            isCritical ? 1.35 : 1.1
+                        );
+
+                        const container = document.getElementById('game-container');
+                        container.classList.remove('animate-shake');
+                        void container.offsetWidth;
+                        container.classList.add('animate-shake');
                     }
+
                     updateScoreDisplay();
-                    
-                    scoreEl.classList.remove('score-pulse');
-                    void scoreEl.offsetWidth;
-                    scoreEl.classList.add('score-pulse');
-                    
+                    pulseScoreBadge();
                     specialItems.splice(i, 1);
                 } else if (item.timer <= 0) {
-                    specialItems.splice(i, 1); // Despawn if timer runs out
+                    // Subtle puff when item despawns
+                    spawnParticles(item.x, item.y, item.type === 'gold' ? '#FFD700' : '#888888', 8, 0.6);
+                    specialItems.splice(i, 1);
                 }
             }
-            
-            if (head.x === food.x && head.y === food.y) {
-                playEat();
-                score += 10;
+
+            // Eating Regular Star Food
+            if (willEatFood) {
+                // Append new tail segment at the last tail's previous position
+                const lastTail = snake[snake.length - 1];
+                snake.push({
+                    x: lastTail.prevX,
+                    y: lastTail.prevY,
+                    prevX: lastTail.prevX,
+                    prevY: lastTail.prevY
+                });
+
+                const pointsEarned = 10 * combo;
+                score += pointsEarned;
+
+                playEat(combo);
+                spawnParticles(food.x, food.y, colors.tertiary, 16, 1.0);
+                spawnShockwave(food.x, food.y, colors.tertiary, 2.2);
+                spawnFloatingText(
+                    food.x,
+                    food.y,
+                    combo > 1 ? `+${pointsEarned} (x${combo})` : `+${pointsEarned}`,
+                    combo > 1 ? '#FFD700' : colors.tertiary,
+                    combo > 1 ? 1.15 : 1.0
+                );
+
+                // Advance combo if eaten within window, or start timer
+                if (comboTimer > 0) {
+                    combo = Math.min(5, combo + 1);
+                    maxCombo = Math.max(maxCombo, combo);
+                }
+                comboTimer = COMBO_MAX_TICKS;
+                updateComboUI();
+
                 updateScoreDisplay();
-                
-                scoreEl.classList.remove('score-pulse');
-                void scoreEl.offsetWidth; 
-                scoreEl.classList.add('score-pulse');
-                
+                pulseScoreBadge();
                 spawnFood();
                 trySpawnSpecial();
-            } else {
-                snake.pop(); 
             }
-            // draw() is intentionally removed from here! Now handled in gameLoop().
+        }
+
+        function pulseScoreBadge() {
+            scoreEl.classList.remove('score-pulse');
+            void scoreEl.offsetWidth;
+            scoreEl.classList.add('score-pulse');
+        }
+
+        function updateComboUI() {
+            if (combo > 1 && isPlaying) {
+                comboChip.classList.remove('hidden');
+                comboChip.classList.add('flex');
+                comboText.innerText = `x${combo}`;
+            } else {
+                comboChip.classList.add('hidden');
+                comboChip.classList.remove('flex');
+            }
         }
 
         function spawnFood() {
             let isSafe = false;
-            while (!isSafe) {
-                food = { x: Math.floor(Math.random() * cols), y: Math.floor(Math.random() * rows) };
+            let attempts = 0;
+            while (!isSafe && attempts < 200) {
+                attempts++;
+                food = {
+                    x: Math.floor(Math.random() * cols),
+                    y: Math.floor(Math.random() * rows),
+                    spawnScale: 0
+                };
                 isSafe = true;
                 for (let part of snake) {
                     if (part.x === food.x && part.y === food.y) { isSafe = false; break; }
@@ -883,218 +1175,467 @@
                 }
             }
         }
-        
+
         function trySpawnSpecial() {
-            if (specialItems.length >= 1) return; // Restrict to 1 active special entity at a time
-            
-            let rand = Math.random();
+            if (specialItems.length >= 2) return;
+
+            const rand = Math.random();
             let type = null;
-            let timer = 0;
-            
-            if (rand < 0.15) { 
-                type = 'gold'; 
-                timer = Math.floor(25 + Math.random() * 15); // Disappears quickly (25-40 ticks)
-            } 
-            else if (rand < 0.25) { 
-                type = 'bomb'; 
-                timer = Math.floor(60 + Math.random() * 20); // Lasts longer to ensure it reaches ticking state
+            let maxTimer = 0;
+
+            if (rand < 0.20) {
+                type = 'gold';
+                maxTimer = Math.floor(32 + Math.random() * 14);
+            } else if (rand < 0.36) {
+                type = 'bomb';
+                maxTimer = Math.floor(55 + Math.random() * 20);
             }
-            
+
             if (type) {
                 let isSafe = false;
-                let special = { type: type, timer: timer };
+                let special = { type: type, timer: maxTimer, maxTimer: maxTimer };
                 let attempts = 0;
-                
-                while (!isSafe && attempts < 50) {
+
+                while (!isSafe && attempts < 80) {
                     attempts++;
                     special.x = Math.floor(Math.random() * cols);
                     special.y = Math.floor(Math.random() * rows);
                     isSafe = true;
-                    
+
                     if (special.x === food.x && special.y === food.y) isSafe = false;
-                    for (let part of snake) if (part.x === special.x && part.y === special.y) isSafe = false;
-                    for (let obs of obstacles) if (obs.x === special.x && obs.y === special.y) isSafe = false;
+                    for (let part of snake) {
+                        if (part.x === special.x && part.y === special.y) isSafe = false;
+                    }
+                    // Keep bombs at least 3 tiles away from snake head on spawn so it's always fair
+                    if (type === 'bomb' && snake.length > 0) {
+                        if (Math.abs(snake[0].x - special.x) + Math.abs(snake[0].y - special.y) < 3) {
+                            isSafe = false;
+                        }
+                    }
+                    for (let obs of obstacles) {
+                        if (obs.x === special.x && obs.y === special.y) isSafe = false;
+                    }
+                    for (let s of specialItems) {
+                        if (s.x === special.x && s.y === special.y) isSafe = false;
+                    }
                 }
-                
+
                 if (isSafe) specialItems.push(special);
             }
         }
 
         function updateScoreDisplay() {
             scoreEl.innerText = score;
-            
-            // Update high score live during gameplay
             if (score > highScore) {
                 highScore = score;
-                sessionStorage.setItem('tntSnakeHighScore', highScore);
+                try { localStorage.setItem('tntSnakeHighScore', highScore); } catch (e) {}
                 highScoreEl.innerText = highScore;
             }
         }
 
-        // Inject timestamp variable to calculate ultra-smooth sin waves for lighting
-        function draw(time = performance.now()) {
-            // Draw checkered background
+        function masterRenderLoop(timestamp) {
+            requestAnimationFrame(masterRenderLoop);
+
+            const deltaTime = timestamp - lastTime;
+            lastTime = timestamp;
+
+            if (isPlaying && !isPaused) {
+                accumulatedTime += deltaTime;
+                if (accumulatedTime > 500) accumulatedTime = speed;
+
+                while (accumulatedTime >= speed) {
+                    update();
+                    accumulatedTime -= speed;
+                    if (!isPlaying) break;
+                }
+            }
+
+            const interpAlpha = (isPlaying && !isPaused) ? Math.min(1, Math.max(0, accumulatedTime / speed)) : 1;
+            draw(timestamp, interpAlpha);
+        }
+
+        function lerp(a, b, t) {
+            return a + (b - a) * t;
+        }
+
+        function draw(time, alpha = 1) {
+            // 1. Checkerboard Arena Background
             ctx.fillStyle = colors.bg;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
-            
+
             ctx.fillStyle = colors.bgAlt;
-            for(let r = 0; r < rows; r++) {
-                for(let c = 0; c < cols; c++) {
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
                     if ((r + c) % 2 !== 0) {
                         ctx.fillRect(
-                            Math.floor(c * tileSize), 
-                            Math.floor(r * tileSize), 
-                            Math.ceil(tileSize), 
+                            Math.floor(c * tileSize),
+                            Math.floor(r * tileSize),
+                            Math.ceil(tileSize),
                             Math.ceil(tileSize)
                         );
                     }
                 }
             }
-            
-            // Draw Obstacles (Walls)
-            ctx.fillStyle = colors.outline;
+
+            // 2. Draw Next Obstacle Warning Zones (if walls are about to shift)
+            if (isWarningObstacles && nextObstacles.length > 0) {
+                const warnPulse = 0.25 + Math.abs(Math.sin(time / 110)) * 0.45;
+                ctx.save();
+                ctx.strokeStyle = `rgba(56, 189, 248, ${warnPulse})`;
+                ctx.fillStyle = `rgba(56, 189, 248, ${warnPulse * 0.35})`;
+                ctx.lineWidth = 2;
+                for (let no of nextObstacles) {
+                    const nx = no.x * tileSize + 3;
+                    const ny = no.y * tileSize + 3;
+                    const nw = tileSize - 6;
+                    roundRect(ctx, nx, ny, nw, nw, 6);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // 3. Draw Active Obstacles (Beveled 3D Tactile Blocks)
             for (let obs of obstacles) {
-                roundRect(ctx, obs.x * tileSize + 1, obs.y * tileSize + 1, tileSize - 2, tileSize - 2, 4);
+                if (obs.scale < 1) obs.scale = Math.min(1, obs.scale + 0.08);
+                const s = obs.scale;
+                const pad = 2 + (1 - s) * (tileSize * 0.4);
+                const ox = obs.x * tileSize + pad;
+                const oy = obs.y * tileSize + pad;
+                const ow = Math.max(2, tileSize - pad * 2);
+
+                ctx.fillStyle = colors.outline;
+                roundRect(ctx, ox, oy, ow, ow, 6);
+                ctx.fill();
+
+                // Inner bevel highlight
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+                roundRect(ctx, ox + ow * 0.15, oy + ow * 0.15, ow * 0.7, ow * 0.35, 3);
                 ctx.fill();
             }
 
-            // Material Food (Star shape)
-            const cx = food.x * tileSize + tileSize / 2;
-            const cy = food.y * tileSize + tileSize / 2;
-            const radius = tileSize / 2.2; // Slightly larger for star
-
-            // Fluid pulsing and elegant rotation animation for regular food
-            const foodPulse = Math.sin(time / 250) * 0.15;
-            const starRotation = time / 1500; 
-            
-            ctx.fillStyle = colors.tertiary;
-            drawStar(ctx, cx, cy, 5, radius * (1 + foodPulse), (radius * 0.45) * (1 + foodPulse), starRotation);
-            ctx.fill();
-            
-            // Draw Special Items (Gold & Bombs)
-            for (let item of specialItems) {
-                const isBlinking = item.timer < 15;
-                const icx = item.x * tileSize + tileSize / 2;
-                const icy = item.y * tileSize + tileSize / 2;
-                let iradius = tileSize / 2.2;
-                
+            // 4. Draw Expanding Shockwaves
+            for (let i = shockwaves.length - 1; i >= 0; i--) {
+                const sw = shockwaves[i];
+                sw.radius += (sw.maxRadius - sw.radius) * 0.14;
+                sw.alpha -= 0.035;
+                if (sw.alpha <= 0.01) {
+                    shockwaves.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
                 ctx.beginPath();
+                ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+                ctx.strokeStyle = sw.color;
+                ctx.globalAlpha = sw.alpha;
+                ctx.lineWidth = 3 * (tileSize / 24);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 5. Draw Star Food with Halo & Pop-in Animation
+            if (food.spawnScale < 1) food.spawnScale = Math.min(1, food.spawnScale + 0.1);
+            const fcx = (food.x + 0.5) * tileSize;
+            const fcy = (food.y + 0.5) * tileSize;
+            const baseRadius = (tileSize / 2.15) * food.spawnScale;
+            const foodPulse = Math.sin(time / 220) * 0.14;
+            const starRotation = time / 1100;
+
+            ctx.save();
+            ctx.shadowColor = colors.tertiary;
+            ctx.shadowBlur = 12;
+            ctx.fillStyle = colors.tertiary;
+            drawStar(ctx, fcx, fcy, 5, baseRadius * (1 + foodPulse), (baseRadius * 0.48) * (1 + foodPulse), starRotation);
+            ctx.fill();
+            ctx.restore();
+
+            // 6. Draw Special Items (Gold Orb & Ticking TNT Bomb)
+            for (let item of specialItems) {
+                const isCritical = item.timer < 18;
+                const icx = (item.x + 0.5) * tileSize;
+                const icy = (item.y + 0.5) * tileSize;
+                const iradius = tileSize * 0.42;
+                const progress = Math.max(0, item.timer / (item.maxTimer || 45));
+
+                ctx.save();
                 if (item.type === 'gold') {
-                    // Smooth pulsing glow and shrinking effect when about to despawn
-                    const timeScale = isBlinking ? Math.max(0, item.timer / 15) : 1;
-                    const pulseGlow = isBlinking 
-                        ? (item.timer % 4 < 2 ? 25 : 5) 
-                        : (15 + Math.sin(time / 150) * 10); 
-                    
-                    ctx.fillStyle = (isBlinking && item.timer % 4 < 2) ? '#FFFFFF' : '#FFD700';
+                    const pulseGlow = isCritical ? (item.timer % 4 < 2 ? 24 : 6) : (14 + Math.sin(time / 140) * 8);
                     ctx.shadowColor = '#FFD700';
                     ctx.shadowBlur = pulseGlow;
-                    
-                    // Base size + subtle floating pulse, then shrink when despawning
-                    const animatedRadius = iradius * (1 + Math.sin(time / 200) * 0.15) * timeScale;
-                    ctx.arc(icx, icy, Math.max(0.1, animatedRadius), 0, Math.PI * 2);
-                } else if (item.type === 'bomb') {
-                    // Rapid strobe blink if detonating, slow breath if normal
-                    const pulseSpeed = isBlinking ? 60 : 300;
-                    const pulseWave = Math.abs(Math.sin(time / pulseSpeed));
-                    
-                    if (isBlinking) {
-                        iradius *= (0.85 + pulseWave * 0.2); // Jitter physical size
-                        ctx.fillStyle = pulseWave > 0.5 ? '#FFFFFF' : '#FF3B30'; // Strobe colors
-                        ctx.shadowBlur = 25 * pulseWave;
-                    } else {
-                        iradius *= (0.95 + pulseWave * 0.05);
-                        ctx.fillStyle = '#FF3B30';
-                        ctx.shadowBlur = 10 * pulseWave;
-                    }
-                    
-                    ctx.shadowColor = '#FF3B30';
-                    ctx.arc(icx, icy, iradius, 0, Math.PI * 2);
-                    ctx.fill();
-                    
-                    // Bomb fuse cap detail
+
+                    // Outer countdown progress ring
                     ctx.beginPath();
-                    ctx.fillStyle = '#000';
+                    ctx.arc(icx, icy, iradius * 1.18, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+                    ctx.strokeStyle = 'rgba(255, 215, 0, 0.65)';
+                    ctx.lineWidth = 2.2;
+                    ctx.stroke();
+
+                    // Golden orb body
+                    const orbRadius = iradius * (0.92 + Math.sin(time / 160) * 0.1);
+                    ctx.beginPath();
+                    ctx.arc(icx, icy, orbRadius, 0, Math.PI * 2);
+                    ctx.fillStyle = (isCritical && Math.floor(time / 80) % 2 === 0) ? '#FFFFFF' : '#FFD700';
+                    ctx.fill();
+
+                    // Specular shine
                     ctx.shadowBlur = 0;
-                    ctx.fillRect(icx - iradius/4, icy - iradius - 2, iradius/2, 5);
+                    ctx.beginPath();
+                    ctx.arc(icx - orbRadius * 0.3, icy - orbRadius * 0.3, orbRadius * 0.25, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+                    ctx.fill();
+                } else if (item.type === 'bomb') {
+                    const pulseSpeed = isCritical ? 55 : 240;
+                    const pulseWave = Math.abs(Math.sin(time / pulseSpeed));
+                    const bombScale = isCritical ? (0.92 + pulseWave * 0.22) : (0.95 + pulseWave * 0.08);
+                    const bRad = iradius * bombScale;
+
+                    // Danger aura ring when critical
+                    if (isCritical) {
+                        ctx.beginPath();
+                        ctx.arc(icx, icy, iradius * 1.35, 0, Math.PI * 2);
+                        ctx.strokeStyle = `rgba(255, 59, 48, ${0.35 + pulseWave * 0.5})`;
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                    }
+
+                    // Bomb casing
+                    ctx.shadowColor = '#FF3B30';
+                    ctx.shadowBlur = isCritical ? 22 * pulseWave : 10;
+                    ctx.beginPath();
+                    ctx.arc(icx, icy + tileSize * 0.04, bRad, 0, Math.PI * 2);
+                    ctx.fillStyle = (isCritical && pulseWave > 0.55) ? '#FFFFFF' : '#FF2D20';
+                    ctx.fill();
+
+                    // Red/Dark stripe band
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+                    ctx.fillRect(icx - bRad * 0.85, icy - bRad * 0.15, bRad * 1.7, bRad * 0.4);
+
+                    // Fuse cap & burning spark
+                    ctx.fillStyle = '#333';
+                    ctx.fillRect(icx - bRad * 0.25, icy - bRad * 1.05, bRad * 0.5, bRad * 0.28);
+
+                    const sparkX = icx + Math.sin(time / 50) * 2.5;
+                    const sparkY = icy - bRad * 1.15;
+                    ctx.beginPath();
+                    ctx.arc(sparkX, sparkY, bRad * 0.25, 0, Math.PI * 2);
+                    ctx.fillStyle = (Math.floor(time / 60) % 2 === 0) ? '#FFD700' : '#FFF';
+                    ctx.fill();
                 }
-                ctx.fill();
-                ctx.shadowBlur = 0; 
+                ctx.restore();
             }
 
-            // Material Snake (Rounded pill-like segments)
+            // 7. Draw Interpolated Snake
+            drawInterpolatedSnake(time, alpha);
+
+            // 8. Update & Draw Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vx *= 0.96;
+                p.vy *= 0.96;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0.01) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.shadowColor = p.color;
+                ctx.shadowBlur = 6;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius * p.alpha, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 9. Update & Draw Floating Score Popups
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy;
+                ft.alpha -= 0.024;
+                if (ft.alpha <= 0.01) {
+                    floatingTexts.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = ft.alpha;
+                ctx.font = `800 ${Math.round(tileSize * 0.58 * ft.scale)}px 'Outfit', sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillStyle = ft.color;
+                ctx.shadowColor = 'rgba(0,0,0,0.85)';
+                ctx.shadowBlur = 6;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            }
+        }
+
+        function drawInterpolatedSnake(time, alpha) {
+            if (!snake || snake.length === 0) return;
             const skin = skins[currentSkinIdx];
-            
-            for (let i = 0; i < snake.length; i++) {
-                const segment = snake[i];
-                const x = segment.x * tileSize;
-                const y = segment.y * tileSize;
-                const isHead = i === 0;
-                
-                // Add tiny gap between segments for modern flat look
-                const padding = 1.5; 
-                
-                ctx.fillStyle = isHead ? colors.primary : (i % 2 === 0 ? colors.primary : colors.primaryDark);
-                
-                // Neon glow effect
+
+            // Precompute interpolated pixel coordinates for each segment
+            const coords = snake.map((seg, idx) => {
+                const ix = lerp(seg.prevX !== undefined ? seg.prevX : seg.x, seg.x, alpha);
+                const iy = lerp(seg.prevY !== undefined ? seg.prevY : seg.y, seg.y, alpha);
+                return {
+                    px: ix * tileSize,
+                    py: iy * tileSize,
+                    cx: (ix + 0.5) * tileSize,
+                    cy: (iy + 0.5) * tileSize
+                };
+            });
+
+            ctx.save();
+
+            // Draw connected spine for Classic and Neon skins so there are no awkward gaps during turns
+            if ((skin === 'Classic' || skin === 'Neon') && coords.length > 1) {
+                ctx.beginPath();
+                ctx.moveTo(coords[0].cx, coords[0].cy);
+                for (let i = 1; i < coords.length; i++) {
+                    ctx.lineTo(coords[i].cx, coords[i].cy);
+                }
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = tileSize * 0.76;
+                ctx.strokeStyle = colors.primaryDark;
                 if (skin === 'Neon') {
-                    ctx.shadowColor = ctx.fillStyle;
-                    ctx.shadowBlur = 12;
+                    ctx.shadowColor = colors.primary;
+                    ctx.shadowBlur = 16;
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            // Draw animated forked tongue on head
+            const headCoord = coords[0];
+            const tongueWave = Math.sin(time / 120);
+            if (tongueWave > 0.1) {
+                const extend = (tileSize * 0.35) * tongueWave;
+                const hx = headCoord.cx + dx * (tileSize * 0.38);
+                const hy = headCoord.cy + dy * (tileSize * 0.38);
+                const tipX = hx + dx * extend;
+                const tipY = hy + dy * extend;
+
+                ctx.strokeStyle = '#FF3B30';
+                ctx.lineWidth = Math.max(1.8, tileSize * 0.08);
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(hx, hy);
+                ctx.lineTo(tipX, tipY);
+                // Forked tips
+                const perpX = -dy * (tileSize * 0.12);
+                const perpY = dx * (tileSize * 0.12);
+                ctx.moveTo(tipX, tipY);
+                ctx.lineTo(tipX + dx * (tileSize * 0.1) + perpX, tipY + dy * (tileSize * 0.1) + perpY);
+                ctx.moveTo(tipX, tipY);
+                ctx.lineTo(tipX + dx * (tileSize * 0.1) - perpX, tipY + dy * (tileSize * 0.1) - perpY);
+                ctx.stroke();
+            }
+
+            // Draw segments from tail to head so the head always layers cleanly on top
+            for (let i = coords.length - 1; i >= 0; i--) {
+                const { px, py, cx, cy } = coords[i];
+                const isHead = (i === 0);
+
+                // Subtle tail tapering on the last 3 segments
+                let taper = 1;
+                if (!isHead && coords.length > 3 && i >= coords.length - 2) {
+                    taper = i === coords.length - 1 ? 0.72 : 0.86;
+                }
+
+                const segColor = isHead ? colors.primary : (i % 2 === 0 ? colors.primary : colors.primaryDark);
+                ctx.fillStyle = segColor;
+
+                if (skin === 'Neon') {
+                    ctx.shadowColor = segColor;
+                    ctx.shadowBlur = isHead ? 16 : 10;
                 } else {
                     ctx.shadowBlur = 0;
                 }
-                
-                if (skin === 'Dots') {
+
+                const pad = (tileSize * (1 - 0.86 * taper)) / 2;
+                const size = tileSize - pad * 2;
+
+                if (skin === 'Orbs') {
                     ctx.beginPath();
-                    ctx.arc(x + tileSize/2, y + tileSize/2, tileSize/2 - padding, 0, Math.PI * 2);
+                    ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
                     ctx.fill();
-                } else if (skin === 'Blocky') {
-                    ctx.fillRect(x + padding, y + padding, tileSize - (padding*2), tileSize - (padding*2));
-                } else {
-                    // Classic & Neon use pill shapes
-                    if (isHead) {
-                        roundRect(ctx, x + padding, y + padding, tileSize - (padding*2), tileSize - (padding*2), 8);
-                    } else {
-                        roundRect(ctx, x + padding + 1, y + padding + 1, tileSize - (padding*2) - 2, tileSize - (padding*2) - 2, 6);
+                } else if (skin === 'Mecha') {
+                    ctx.fillRect(px + pad, py + pad, size, size);
+                    if (!isHead) {
+                        ctx.fillStyle = colors.appBg;
+                        ctx.fillRect(cx - size * 0.18, cy - size * 0.18, size * 0.36, size * 0.36);
                     }
+                } else {
+                    const radius = isHead ? tileSize * 0.34 : tileSize * 0.28;
+                    roundRect(ctx, px + pad, py + pad, size, size, radius);
                     ctx.fill();
                 }
-                
-                // Eyes
+
+                // Expressive Directional Eyes on Head
                 if (isHead) {
-                    ctx.shadowBlur = 0; // Ensure eyes don't glow in neon mode
+                    ctx.shadowBlur = 0;
+                    const eyeRadius = tileSize * 0.13;
+                    const pupilRadius = tileSize * 0.065;
+
+                    const fwdOffset = tileSize * 0.14;
+                    const sideOffset = tileSize * 0.21;
+
+                    const perpX = -dy;
+                    const perpY = dx;
+
+                    const leftEyeX = cx + dx * fwdOffset + perpX * sideOffset;
+                    const leftEyeY = cy + dy * fwdOffset + perpY * sideOffset;
+                    const rightEyeX = cx + dx * fwdOffset - perpX * sideOffset;
+                    const rightEyeY = cy + dy * fwdOffset - perpY * sideOffset;
+
+                    // Eye whites / sockets
                     ctx.fillStyle = colors.appBg;
-                    const eyeSize = tileSize * 0.2;
-                    const offsetNear = tileSize * 0.25;
-                    const offsetFar = tileSize * 0.55;
-                    
-                    if (dx === 1) { ctx.fillRect(x + offsetFar, y + offsetNear, eyeSize, eyeSize); ctx.fillRect(x + offsetFar, y + offsetFar, eyeSize, eyeSize); } 
-                    else if (dx === -1) { ctx.fillRect(x + offsetNear, y + offsetNear, eyeSize, eyeSize); ctx.fillRect(x + offsetNear, y + offsetFar, eyeSize, eyeSize); } 
-                    else if (dy === 1) { ctx.fillRect(x + offsetNear, y + offsetFar, eyeSize, eyeSize); ctx.fillRect(x + offsetFar, y + offsetFar, eyeSize, eyeSize); } 
-                    else { ctx.fillRect(x + offsetNear, y + offsetNear, eyeSize, eyeSize); ctx.fillRect(x + offsetFar, y + offsetNear, eyeSize, eyeSize); }
+                    ctx.beginPath();
+                    ctx.arc(leftEyeX, leftEyeY, eyeRadius, 0, Math.PI * 2);
+                    ctx.arc(rightEyeX, rightEyeY, eyeRadius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Pupils looking slightly towards food
+                    const angleToFood = Math.atan2((food.y + 0.5) * tileSize - cy, (food.x + 0.5) * tileSize - cx);
+                    const lookX = Math.cos(angleToFood) * (eyeRadius * 0.35);
+                    const lookY = Math.sin(angleToFood) * (eyeRadius * 0.35);
+
+                    ctx.fillStyle = colors.primary;
+                    ctx.beginPath();
+                    ctx.arc(leftEyeX + lookX, leftEyeY + lookY, pupilRadius, 0, Math.PI * 2);
+                    ctx.arc(rightEyeX + lookX, rightEyeY + lookY, pupilRadius, 0, Math.PI * 2);
+                    ctx.fill();
                 }
             }
-            ctx.shadowBlur = 0; // Reset shadows for rest of canvas
+
+            ctx.restore();
         }
 
         function roundRect(ctx, x, y, width, height, radius) {
+            const r = Math.min(radius, width / 2, height / 2);
             ctx.beginPath();
-            ctx.moveTo(x + radius, y);
-            ctx.lineTo(x + width - radius, y);
-            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-            ctx.lineTo(x + width, y + height - radius);
-            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-            ctx.lineTo(x + radius, y + height);
-            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
-            ctx.lineTo(x, y + radius);
-            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + width - r, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+            ctx.lineTo(x + width, y + height - r);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+            ctx.lineTo(x + r, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
             ctx.closePath();
         }
 
-        // Helper function for the new Point Star
         function drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius, rotation = 0) {
             let rot = (Math.PI / 2) * 3 + rotation;
-            let step = Math.PI / spikes;
+            const step = Math.PI / spikes;
 
             ctx.beginPath();
             ctx.moveTo(cx + Math.cos(rot) * outerRadius, cy + Math.sin(rot) * outerRadius);
@@ -1109,11 +1650,8 @@
 
         function changeDirection(newDx, newDy) {
             if (!isPlaying || isPaused) return;
-            
-            // Maximum of 3 queued moves prevents spam-breaking
             if (inputQueue.length >= 3) return;
-            
-            // Look at what the *last* requested move is to calculate if this new move is legal
+
             let lastDx = dx;
             let lastDy = dy;
             if (inputQueue.length > 0) {
@@ -1121,84 +1659,127 @@
                 lastDy = inputQueue[inputQueue.length - 1].dy;
             }
 
-            // Prevent suicidal 180-degree turns based on immediate previous action
-            if ((newDx === 1 && lastDx === -1) || (newDx === -1 && lastDx === 1) || 
+            // Prevent 180-degree self-reversal
+            if ((newDx === 1 && lastDx === -1) || (newDx === -1 && lastDx === 1) ||
                 (newDy === 1 && lastDy === -1) || (newDy === -1 && lastDy === 1)) return;
-                
-            // Prevent duplicate redundant moves pushing to queue
+
             if (newDx === lastDx && newDy === lastDy) return;
 
             playMove();
-            inputQueue.push({dx: newDx, dy: newDy});
+            inputQueue.push({ dx: newDx, dy: newDy });
         }
 
-        // Keybinds
         window.addEventListener('keydown', e => {
+            initAudio();
             if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
-                if (!confirmOverlay.classList.contains('opacity-0')) {
-                    // Treat escape as cancel if confirmation dialog is up
+                if (!confirmOverlay.classList.contains('modal-hidden')) {
                     playClick();
                     hideConfirmDialog();
-                    togglePause();
+                    if (isPaused) togglePause();
                     return;
                 }
                 return togglePause();
             }
-            switch(e.key) {
-                case 'ArrowUp': case 'w': case 'W': changeDirection(0, -1); break;
-                case 'ArrowDown': case 's': case 'S': changeDirection(0, 1); break;
-                case 'ArrowLeft': case 'a': case 'A': changeDirection(-1, 0); break;
-                case 'ArrowRight': case 'd': case 'D': changeDirection(1, 0); break;
+            if ((e.key === 'Enter' || e.key === ' ') && !isPlaying && tutorialOverlay.classList.contains('modal-hidden')) {
+                e.preventDefault();
+                initGame();
+                return;
+            }
+            switch (e.key) {
+                case 'ArrowUp': case 'w': case 'W': e.preventDefault(); changeDirection(0, -1); break;
+                case 'ArrowDown': case 's': case 'S': e.preventDefault(); changeDirection(0, 1); break;
+                case 'ArrowLeft': case 'a': case 'A': e.preventDefault(); changeDirection(-1, 0); break;
+                case 'ArrowRight': case 'd': case 'D': e.preventDefault(); changeDirection(1, 0); break;
             }
         });
 
-        // Swipe Controls - Attached to document.body to capture swipes anywhere, 
-        // especially in the safe-zones above and below the grid!
+        // Responsive Touch Swipe Controls (Triggers immediately on threshold for zero-latency feel)
+        let touchStartX = 0, touchStartY = 0;
+        let swipeHandled = false;
+
         document.body.addEventListener('touchstart', e => {
-            // Prevent interference if touching UI buttons
             if (e.target.closest('button')) return;
-            initAudio(); // Also init audio on swipe
+            initAudio();
             touchStartX = e.changedTouches[0].screenX;
             touchStartY = e.changedTouches[0].screenY;
-        }, {passive: false});
+            swipeHandled = false;
+        }, { passive: false });
 
-        document.body.addEventListener('touchmove', e => { 
-            if (isPlaying && !isPaused && !e.target.closest('button')) {
-                e.preventDefault(); 
-            }
-        }, {passive: false});
-        
-        document.body.addEventListener('touchend', e => {
+        document.body.addEventListener('touchmove', e => {
             if (!isPlaying || isPaused || e.target.closest('button')) return;
-            let touchEndX = e.changedTouches[0].screenX, touchEndY = e.changedTouches[0].screenY;
-            let deltaX = touchEndX - touchStartX, deltaY = touchEndY - touchStartY;
-            
-            if (Math.abs(deltaX) < 30 && Math.abs(deltaY) < 30) return;
-            
-            if (Math.abs(deltaX) > Math.abs(deltaY)) {
-                if (deltaX > 0) changeDirection(1, 0); else changeDirection(-1, 0);
-            } else {
-                if (deltaY > 0) changeDirection(0, 1); else changeDirection(0, -1);
+            e.preventDefault();
+
+            const touchX = e.changedTouches[0].screenX;
+            const touchY = e.changedTouches[0].screenY;
+            const deltaX = touchX - touchStartX;
+            const deltaY = touchY - touchStartY;
+
+            // Trigger turn as soon as finger moves 24px so the player doesn't have to lift their finger!
+            if (Math.abs(deltaX) > 24 || Math.abs(deltaY) > 24) {
+                if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                    changeDirection(deltaX > 0 ? 1 : -1, 0);
+                } else {
+                    changeDirection(0, deltaY > 0 ? 1 : -1);
+                }
+                // Reset origin so continuous multi-turn swipes work fluidly in one motion
+                touchStartX = touchX;
+                touchStartY = touchY;
+                swipeHandled = true;
             }
-        }, {passive: false});
+        }, { passive: false });
+
+        // On-Screen Mobile D-Pad Toggle & Buttons
+        dpadToggleBtn.addEventListener('click', () => {
+            playClick();
+            const isHidden = dpadContainer.classList.contains('hidden');
+            if (isHidden) {
+                dpadContainer.classList.remove('hidden');
+                dpadContainer.classList.add('grid');
+                dpadToggleBtn.classList.add('text-primary', 'bg-primary-container');
+            } else {
+                dpadContainer.classList.add('hidden');
+                dpadContainer.classList.remove('grid');
+                dpadToggleBtn.classList.remove('text-primary', 'bg-primary-container');
+            }
+            resizeCanvas();
+        });
+
+        document.querySelectorAll('.dpad-btn').forEach(btn => {
+            const handleDir = (e) => {
+                e.preventDefault();
+                initAudio();
+                const dir = btn.getAttribute('data-dir');
+                if (dir === 'up') changeDirection(0, -1);
+                if (dir === 'down') changeDirection(0, 1);
+                if (dir === 'left') changeDirection(-1, 0);
+                if (dir === 'right') changeDirection(1, 0);
+            };
+            btn.addEventListener('touchstart', handleDir, { passive: false });
+            btn.addEventListener('mousedown', handleDir);
+        });
+
+        understoodBtn.addEventListener('click', async () => {
+            await initAudio();
+            playClick();
+            tutorialOverlay.classList.add('modal-hidden');
+            overlay.classList.remove('modal-hidden');
+        });
+
+        menuBtn.addEventListener('click', showMainMenu);
 
         function showConfirmDialog() {
-            if (!overlay.classList.contains('opacity-0')) {
-                overlay.classList.add('opacity-0', 'pointer-events-none');
-            }
-            confirmOverlay.classList.remove('opacity-0', 'pointer-events-none');
-            confirmBox.classList.remove('scale-90');
+            overlay.classList.add('modal-hidden');
+            confirmOverlay.classList.remove('modal-hidden');
         }
 
         function hideConfirmDialog() {
-            confirmOverlay.classList.add('opacity-0', 'pointer-events-none');
-            confirmBox.classList.add('scale-90');
+            confirmOverlay.classList.add('modal-hidden');
         }
 
         restartBtn.addEventListener('click', () => {
             playClick();
             if (isPlaying && !isPaused) {
-                togglePause(); // Lock game state before asking
+                togglePause();
                 showConfirmDialog();
             } else if (isPlaying && isPaused) {
                 showConfirmDialog();
@@ -1210,7 +1791,7 @@
         cancelRestartBtn.addEventListener('click', () => {
             playClick();
             hideConfirmDialog();
-            togglePause(); // Resume safely
+            if (isPaused) togglePause();
         });
 
         confirmRestartBtn.addEventListener('click', () => {
@@ -1219,86 +1800,87 @@
             initGame();
         });
 
-        startBtn.addEventListener('click', () => { isPaused ? togglePause() : initGame(); });
+        startBtn.addEventListener('click', async () => {
+            await initAudio();
+            playClick();
+            if (isPaused) {
+                togglePause();
+            } else {
+                initGame();
+            }
+        });
+
         pauseBtn.addEventListener('click', togglePause);
 
-        // Advanced Responsive Canvas Sizing
         function resizeCanvas() {
             const wrapper = document.getElementById('game-wrapper');
             const container = document.getElementById('game-container');
-            
             if (!wrapper || !container) return;
 
             const rect = wrapper.getBoundingClientRect();
             if (rect.width === 0 || rect.height === 0) return;
-            
-            // Add extra Y padding to ensure we never hit the bottom phone bezel/home bar
-            const paddingX = 24;
-            const paddingY = 48; 
-            const availableWidth = rect.width - paddingX;
-            const availableHeight = rect.height - paddingY;
-            
-            let logicalWidth, logicalHeight;
-            
-            // Recalculate optimal board grid dimensions ONLY if not actively playing
+
+            const dpadHeight = dpadContainer.classList.contains('hidden') ? 0 : 124;
+            const paddingX = 16;
+            const paddingY = 20 + dpadHeight;
+            const availableWidth = Math.max(200, rect.width - paddingX);
+            const availableHeight = Math.max(200, rect.height - paddingY);
+
             if (!isPlaying && !isPaused) {
                 const isPortrait = availableHeight > availableWidth;
-                
-                // By lowering the target tiles to 16, the grid becomes chunkier
-                // making the snake and food much larger and easier to see on mobile!
-                const targetTilesShort = 16; 
-                
-                // Clamp the maximum tiles on the long edge so the grid doesn't stretch infinitely
-                const maxTilesLong = 24; 
-                
+                const targetTilesShort = 16;
+                const maxTilesLong = 24;
+
                 const shortestEdge = Math.min(availableWidth, availableHeight);
                 const logicalTileSize = shortestEdge / targetTilesShort;
-                
-                cols = Math.floor(availableWidth / logicalTileSize);
-                rows = Math.floor(availableHeight / logicalTileSize);
-                
+
+                cols = Math.max(12, Math.floor(availableWidth / logicalTileSize));
+                rows = Math.max(12, Math.floor(availableHeight / logicalTileSize));
+
                 if (isPortrait && rows > maxTilesLong) rows = maxTilesLong;
                 if (!isPortrait && cols > maxTilesLong) cols = maxTilesLong;
             }
-            
-            // Lock and maintain aspect ratio of current grid dimensions
+
             const gameAspect = cols / rows;
             const screenAspect = availableWidth / availableHeight;
-            
+
+            let logicalWidth, logicalHeight;
             if (screenAspect > gameAspect) {
-                // Screen is wider than game -> constrain by height
                 logicalHeight = availableHeight;
                 logicalWidth = logicalHeight * gameAspect;
             } else {
-                // Screen is taller than game -> constrain by width
                 logicalWidth = availableWidth;
                 logicalHeight = logicalWidth / gameAspect;
             }
-            
-            // Snap to precise multiples of tile size to avoid sub-pixel blurring
-            const finalTileSize = logicalWidth / cols;
+
+            const finalTileSize = Math.floor(logicalWidth / cols);
             logicalWidth = finalTileSize * cols;
             logicalHeight = finalTileSize * rows;
-            
-            container.style.width = `${logicalWidth}px`;
-            container.style.height = `${logicalHeight}px`;
-            
+
+            container.style.width = `${logicalWidth + 6}px`;
+            container.style.height = `${logicalHeight + 6}px`;
+
             const dpr = window.devicePixelRatio || 1;
             canvas.width = logicalWidth * dpr;
             canvas.height = logicalHeight * dpr;
             tileSize = canvas.width / cols;
-            
-            if (!isPlaying) draw();
+
+            if (!isPlaying && snake.length === 0) {
+                setupPreviewState();
+            }
         }
 
         const resizeObserver = new ResizeObserver(() => {
-            window.requestAnimationFrame(() => {
-                resizeCanvas();
-            });
+            window.requestAnimationFrame(resizeCanvas);
         });
         resizeObserver.observe(document.getElementById('game-wrapper'));
-        
-        resizeCanvas();
+
+        window.onload = function () {
+            resizeCanvas();
+            setupPreviewState();
+            lastTime = performance.now();
+            requestAnimationFrame(masterRenderLoop);
+        };
     </script>
 </body>
 </html>
